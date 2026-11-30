@@ -6,10 +6,6 @@ class PlanExportsController < ApplicationController
 
   include ConditionsHelper
 
-  # CHANGES:
-  #   - Research outputs : added research output support with export mode
-  #   - JSON export uses DMP OPIDoR JSON export (default & RDA)
-  # --------------------------------
   # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
   # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def show
@@ -104,7 +100,6 @@ class PlanExportsController < ApplicationController
                                                                   locals: { export_format: 'docx' }))
   end
 
-  # CHANGES: PDF footer now displays DMP licence
   def show_pdf
     send_data Export::PlanPdfGenerator.new(
       @plan, current_user, @selected_phases, @selected_research_outputs, @options
@@ -121,6 +116,7 @@ class PlanExportsController < ApplicationController
     skip_authorization
 
     json_data = fetch_json_data(params[:plan_id], @selected_research_outputs)
+    return head :not_found unless json_data
 
     json_format = params[:json_format]
 
@@ -136,20 +132,26 @@ class PlanExportsController < ApplicationController
     send_data json_data.to_json, filename: "#{file_name}_#{json_format}.json"
   end
 
+  # rubocop:disable-next Metrics/AbcSize
   def show_with_export_template(plan_id, export_template, format)
     skip_authorization
 
     json_data = fetch_json_data(plan_id, @selected_research_outputs)
+    return head :not_found unless json_data
 
-    ExternalApis::ProteidorService.export(json_data, export_template, format)
+    export_data = ExternalApis::ProteidorService.export(json_data, export_template, nil)
 
-    send_data ExternalApis::ProteidorService.export(json_data, export_template, format),
-              filename: "#{file_name}.#{format}"
+    if [200, 201].include?(export_data[:code])
+      send_data export_data[:data], filename: "#{file_name}.#{format}"
+    else
+      flash[:alert] = "#{failure_message(Plan.new, _('export'))} Cause: #{export_data[:error]}"
+      redirect_to download_plan_path(id: plan_id)
+    end
   end
 
   def fetch_json_data(plan_id, selected_research_outputs)
     json_plan = JsonPlan.find_by(plan_id:)
-    return head :not_found unless json_plan
+    return nil unless json_plan.present?
 
     json_data = json_plan.data
 

@@ -44,7 +44,7 @@ module ExternalApis
       end
 
       def export(json_plan, template_id, format)
-        return nil unless active? && template_id.present? && format.present?
+        return nil unless active?
 
         resp = http_post(
           uri: "#{api_base_url}#{export_path}/#{template_id}/#{format}",
@@ -54,9 +54,10 @@ module ExternalApis
 
         unless resp.present? && [200, 201].include?(resp.code)
           handle_http_failure(method: 'ProteidorService export', http_response: resp)
-          return nil
+          error_message = JSON.parse(resp.body)
+          return { error: error_message['message'], code: resp.code }
         end
-        resp.body
+        { data: resp.body, code: resp.code }
       end
     end
   end
