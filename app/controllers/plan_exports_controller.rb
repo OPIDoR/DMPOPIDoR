@@ -6,10 +6,6 @@ class PlanExportsController < ApplicationController
 
   include ConditionsHelper
 
-  # CHANGES:
-  #   - Research outputs : added research output support with export mode
-  #   - JSON export uses DMP OPIDoR JSON export (default & RDA)
-  # --------------------------------
   # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
   # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def show
@@ -20,6 +16,10 @@ class PlanExportsController < ApplicationController
                           }).find(params[:plan_id])
 
     @selected_research_outputs = params[:research_outputs]
+    if params[:export_template].present? && !params[:export_template].eql?('none')
+      return show_with_export_template(params[:plan_id], params[:export_template],
+                                       request.format.symbol.to_s)
+    end
     return show_json if request.format.json?
 
     @options = {}
@@ -100,7 +100,6 @@ class PlanExportsController < ApplicationController
                                                                   locals: { export_format: 'docx' }))
   end
 
-  # CHANGES: PDF footer now displays DMP licence
   def show_pdf
     send_data Export::PlanPdfGenerator.new(
       @plan, current_user, @selected_phases, @selected_research_outputs, @options
@@ -113,20 +112,11 @@ class PlanExportsController < ApplicationController
               filename: "#{file_name}.pdf"
   end
 
-  # rubocop:disable-next Metrics/AbcSize
   def show_json
     skip_authorization
 
-    json_plan = JsonPlan.find_by(plan_id: params[:plan_id])
-    return head :not_found unless json_plan
-
-    json_data = json_plan.data
-
-    if @selected_research_outputs
-      json_data['researchOutput'] = json_data['researchOutput'].filter do |ro|
-        @selected_research_outputs.include?(ro['research_output_id'].to_s)
-      end
-    end
+    json_data = fetch_json_data(params[:plan_id], @selected_research_outputs)
+    return head :not_found unless json_data
 
     json_format = params[:json_format]
 
@@ -140,6 +130,37 @@ class PlanExportsController < ApplicationController
     end
 
     send_data json_data.to_json, filename: "#{file_name}_#{json_format}.json"
+  end
+
+  # rubocop:disable-next Metrics/AbcSize
+  def show_with_export_template(plan_id, export_template, format)
+    skip_authorization
+
+    json_data = fetch_json_data(plan_id, @selected_research_outputs)
+    return head :not_found unless json_data
+
+    export_data = ExternalApis::ProteidorService.export(json_data, export_template, nil)
+
+    if [200, 201].include?(export_data[:code])
+      send_data export_data[:data], filename: "#{file_name}.#{format}"
+    else
+      flash[:alert] = "#{failure_message(Plan.new, _('export'))} Cause: #{export_data[:error]}"
+      redirect_to download_plan_path(id: plan_id)
+    end
+  end
+
+  def fetch_json_data(plan_id, selected_research_outputs)
+    json_plan = JsonPlan.find_by(plan_id:)
+    return nil unless json_plan.present?
+
+    json_data = json_plan.data
+
+    return {} unless selected_research_outputs
+
+    json_data['researchOutput'] = json_data['researchOutput'].filter do |ro|
+      selected_research_outputs.include?(ro['research_output_id'].to_s)
+    end
+    json_data
   end
 
   def file_name

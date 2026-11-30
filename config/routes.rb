@@ -168,10 +168,6 @@ Rails.application.routes.draw do
     end
   end
 
-  namespace :settings do
-    resources :plans, only: [:update]
-  end
-
   resources :madmp_fragments, only: %i[index show create update destroy] do
     get 'load_fragments', action: :load_fragments, on: :collection
     post 'import', action: :import, on: :collection
@@ -274,6 +270,7 @@ Rails.application.routes.draw do
           get 'orcid', action: :orcid, on: :collection, as: :orcid
           get 'loterre/*path', action: :loterre, on: :collection, as: :loterre
           get 'metadore', action: :metadore, on: :collection, as: :metadore
+          get 'proteidor/formats', action: :proteidor_formats, on: :collection, as: :proteidor_formats
         end
       end
     end
@@ -532,14 +529,6 @@ Rails.application.routes.draw do
     resources :madmp_schemas, only: %i[index new create edit update destroy]
     resources :module_templates, only: %i[index]
   end
-
-  get 'research_projects/search', action: 'search',
-                                  controller: 'research_projects',
-                                  constraints: { format: 'json' }
-
-  get 'research_projects/(:type)', action: 'index',
-                                   controller: 'research_projects',
-                                   constraints: { format: 'json' }
 
   get "/healthz", to: "health#show"
 end
