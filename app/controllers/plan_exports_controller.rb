@@ -139,7 +139,7 @@ class PlanExportsController < ApplicationController
     json_data = fetch_json_data(plan_id, @selected_research_outputs)
     return head :not_found unless json_data
 
-    export_data = ExternalApis::ProteidorService.export(json_data, export_template, nil)
+    export_data = ExternalApis::ProteidorService.export(json_data, export_template, format)
 
     if [200, 201].include?(export_data[:code])
       send_data export_data[:data], filename: "#{file_name}.#{format}"
