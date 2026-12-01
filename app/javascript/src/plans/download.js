@@ -18,9 +18,9 @@ document.addEventListener("turbo:load", () => {
     }
   };
   const handleExportTemplatesDisplay = (downloadFormat) => {
-    const exportTemplates = $("#export-templates");
+    const exportTemplates = $("#export-formats");
     exportTemplates
-      .find(`li[data-format="none"] input[type="radio"]`)
+      .find(`li[data-format="standard"] input[type="radio"]`)
       .prop("checked", true);
     if (
       exportTemplates.find(

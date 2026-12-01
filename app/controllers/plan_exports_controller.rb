@@ -16,7 +16,8 @@ class PlanExportsController < ApplicationController
                           }).find(params[:plan_id])
 
     @selected_research_outputs = params[:research_outputs]
-    if params[:export_template].present? && !params[:export_template].eql?('none')
+    if params[:export_template].present? && !params[:export_template].eql?('standard')
+      && !params[:export_template].include?('rda')
       return show_with_export_template(params[:plan_id], params[:export_template],
                                        request.format.symbol.to_s)
     end
@@ -118,7 +119,7 @@ class PlanExportsController < ApplicationController
     json_data = fetch_json_data(params[:plan_id], @selected_research_outputs)
     return head :not_found unless json_data
 
-    json_format = params[:json_format]
+    json_format = params[:export_template] || 'standard'
 
     if json_format.include?('rda')
       rendered_json = render_to_string(

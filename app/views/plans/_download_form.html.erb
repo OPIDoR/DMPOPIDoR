@@ -93,48 +93,29 @@
                       class: 'form-select', "aria-labelledby": "format" %>
       </div>
     </div>
-    <fieldset id="json-formatting">
-      <legend><%= _("JSON format") %></legend>
-      <ul>
-        <li class="form-check">
-          <%= label_tag do %>
-            <%= radio_button_tag("json_format", "default", true) %>
-            <%= _('DMP OPIDoR format') %>
-          <% end %>
-        </li>
-
-        <% if @plan.research_project? %>
-          <li class="form-check">
-            <%= label_tag do %>
-              <%= radio_button_tag("json_format", "rda/v1.1", false) %>
-              <%= _('RDA DMP Common Standard format (v1.1)') %>
-            <% end %>
-            <span class="export-msg"><%= _("This format is not compatible with the Software type, the research outputs using this type won't be exported.") %></span>
-          </li>
-        <% end %>
-      </ul>
-    </fieldset>
 
     <% if Rails.configuration.x.dmpopidor.front[:enable_proteidor_exports] %>
-      <fieldset id="export-templates">
-        <legend><%= _("Export Templates") %></legend>
+      <%= render partial: "plans/export_formats", locals: { export_templates: @export_templates } %>
+    <% else %>
+      <fieldset id="json-formatting">
+        <legend><%= _("JSON format") %></legend>
         <ul>
-          <% @export_templates.map do |format, templates| %>
-            <% templates.each do |template| %>
-              <li class="form-check proteidor-format" data-format="<%= format.downcase %>">
-                <%= label_tag do %>
-                  <%= radio_button_tag("export_template", template['id'], false) %>
-                  <%= "#{template["name"]} (#{format.downcase})" %>
-                <% end %>
-              </li>
-            <% end %>
-          <% end %>
-          <li class="form-check" data-format="none">
+          <li class="form-check">
             <%= label_tag do %>
-              <%= radio_button_tag("export_template", "none", true) %>
-              <%= _('None') %>
+              <%= radio_button_tag("export_template", "standard", true) %>
+              <%= _('DMP OPIDoR format') %>
             <% end %>
           </li>
+
+          <% if @plan.research_project? %>
+            <li class="form-check">
+              <%= label_tag do %>
+                <%= radio_button_tag("export_template", "rda/v1.1", false) %>
+                <%= _('RDA DMP Common Standard format (v1.1)') %>
+              <% end %>
+              <span class="export-msg"><%= _("This format is not compatible with the Software type, the research outputs using this type won't be exported.") %></span>
+            </li>
+          <% end %>
         </ul>
       </fieldset>
     <% end %>
