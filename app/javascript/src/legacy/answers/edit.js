@@ -1,6 +1,5 @@
 import { isObject, isNumber, isString } from "../utils/isType";
 import { Tinymce } from "../utils/tinymce";
-// import debounce from '../utils/debounce';
 import { updateSectionProgress, getQuestionDiv } from "../utils/sectionUpdate";
 import datePicker from "../utils/datePicker";
 import { TimeAgo } from "../utils/timeago";
@@ -14,8 +13,6 @@ const showLoadingOverlay = (jQuery) => jQuery.find(".overlay").show();
 const hideLoadingOverlay = (jQuery) => jQuery.find(".overlay").hide();
 const closestErrorSavingMessage = (jQuery) =>
   jQuery.closest(".question-form").find('[data-status="error-saving"]');
-const questionId = (jQuery) =>
-  jQuery.closest(".form-answer").attr("data-autosave");
 
 // const isStale = jQuery => jQuery.closest('.question-form').find('.answer-locking').text().trim().length !== 0;
 const isReadOnly = () => $(".form-answer fieldset:disabled").length > 0;
@@ -32,20 +29,7 @@ const showOrHideQuestions = (data) => {
 };
 const toolbar =
   "bold italic underline | fontfamily fontsize | fontsizeselect forecolor | alignleft aligncenter alignright alignjustify | subscript superscript | bullist numlist indent outdent | link | table | charmap";
-/*
- * A map of debounced functions, one for each input, textarea or select change at any
- * form with class form-answer. The key represents a question id and the value holds
- * the debounced function for a given input, textarea or select. Note, this map is
- * populated on demand, i.e. the first time a change is made at a given input, textarea
- * or select within the form, a new key-value should be created. Succesive times, the
- * debounced function should be retrieved instead.
- */
-const debounceMap = {};
-// const autoSaving = (jQuery) => {
-//   if (!isStale(jQuery)) {
-//     jQuery.closest('.form-answer').trigger('submit');
-//   }
-// };
+
 export const doneCallback = (data, jQuery) => {
   const form = jQuery.closest("form");
   // Validation for the data object received
@@ -132,23 +116,12 @@ const changeHandler = (e) => {
   const target = $(e.target);
   target.parents("form").find(".answer-save-zone").addClass("unsaved");
   target.parents("form").find(".answer-save-zone .message-zone").show();
-  // const id = questionId(target);
-  // if (!debounceMap[id]) {
-  //   debounceMap[id] = debounce(autoSaving, 10000);
-  // }
-  // debounceMap[id](target);
 };
 
 const submitHandler = (e) => {
   e.preventDefault();
   const target = $(e.target);
   const form = target.closest("form");
-  const id = questionId(target);
-  if (debounceMap[id]) {
-    // Cancels the delated execution of autoSaving
-    // (e.g. user clicks the button before the delay is met)
-    debounceMap[id].cancel();
-  }
   $.ajax({
     method: form.attr("method"),
     url: form.attr("action"),
@@ -172,24 +145,8 @@ const submitHandler = (e) => {
 const blurHandler = (editor) => {
   const target = $(editor.getElement());
   target.parents("form").find(".answer-save-zone .message-zone").show();
-  // const id = questionId(target);
   if (editor.isDirty()) {
     editor.save(); // Saves contents from editor to the textarea element
-    // if (!debounceMap[id]) {
-    //   debounceMap[id] = debounce(autoSaving);
-    // }
-    // debounceMap[id](target);
-  }
-};
-const focusHandler = (editor) => {
-  const id = questionId($(editor.getElement()));
-  if (debounceMap[id]) {
-    /* Cancels the delayed execution of autoSaving, either because user
-     * transitioned from an option_based question to the comment or
-     * because the target element triggered blur and focus before
-     * the delayed execution of autoSaving.
-     */
-    debounceMap[id].cancel();
   }
 };
 const formHandlers = ({ jQuery, attachment = "off" }) => {
@@ -200,7 +157,6 @@ const formHandlers = ({ jQuery, attachment = "off" }) => {
 const editorHandlers = (editor) => {
   // Listeners to blur and focus events for a tinymce instance
   editor.on("Blur", () => blurHandler(editor));
-  editor.on("Focus", () => focusHandler(editor));
 };
 /*
   Detaches events from a specific form including its tinymce editor
