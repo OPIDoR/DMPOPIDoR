@@ -2,7 +2,7 @@
 import "number-to-text/converters/en-us";
 import { isObject } from "../utils/isType";
 import { Tinymce } from "../utils/tinymce.js";
-import { eachLinks } from "../utils/links";
+import { eachLinks } from "../utils/links.js";
 import {
   initAutocomplete,
   scrubOrgSelectionParamsOnSubmit,
