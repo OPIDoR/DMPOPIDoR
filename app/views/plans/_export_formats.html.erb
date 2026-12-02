@@ -1,0 +1,32 @@
+<%# locals: { export_templates } %>
+
+<fieldset id="export-formats">
+  <legend><%= _("Export Formats") %></legend>
+  <ul>
+    <% export_templates.map do |format, templates| %>
+      <% templates.each do |template| %>
+        <li class="form-check proteidor-format" data-format="<%= format.downcase %>">
+          <%= label_tag do %>
+            <%= radio_button_tag("export_template", template['id'], false) %>
+            <%= "#{template["name"]} (#{format.downcase})" %>
+          <% end %>
+        </li>
+      <% end %>
+    <% end %>
+    <% if @plan.research_project? %>
+      <li class="form-check proteidor-format" data-format="json">
+        <%= label_tag do %>
+          <%= radio_button_tag("export_template", "rda/v1.1", false) %>
+          <%= _('RDA DMP Common Standard format (v1.1)') %>
+        <% end %>
+        <span class="export-msg"><%= _("This format is not compatible with the Software type, the research outputs using this type won't be exported.") %></span>
+      </li>
+    <% end %>
+    <li class="form-check" data-format="standard">
+      <%= label_tag do %>
+        <%= radio_button_tag("export_template", "standard", true) %>
+        <%= _('DMP OPIDoR format') %>
+      <% end %>
+    </li>
+  </ul>
+</fieldset>
