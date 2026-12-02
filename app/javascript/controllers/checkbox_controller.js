@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import * as notifier from "../src/utils/notificationHelper";
+import * as notifier from "../src/legacy/utils/notificationHelper";
 
 export default class extends Controller {
   static targets = ["checkbox"];

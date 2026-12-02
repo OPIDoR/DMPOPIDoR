@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 
 import { madmpFragment } from "../../services";
 import CustomButton from "../Styled/CustomButton";
-import ContributorsList from "./ContributorsList";
+import ContributorsList from "./ContributorsList.jsx";
 import ModalForm from "../Forms/ModalForm";
 import { GlobalContext } from "../context/GlobalContext.jsx";
 import Forms from "../context/FormsContext.jsx";
@@ -17,6 +17,7 @@ import { Col, Row } from "react-bootstrap";
 function ContributorsTab({ readonly, isClassic }) {
   const { t, i18n } = useTranslation();
   const { locale, dmpId, planId } = useContext(GlobalContext);
+  const [index, setIndex] = useState(null);
   const [show, setShow] = useState(false);
   const [template, setTemplate] = useState(null);
   const [contributors, setContributors] = useState([]);

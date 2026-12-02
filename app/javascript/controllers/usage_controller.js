@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { drawHorizontalBar } from "../src/utils/charts";
+import { drawHorizontalBar } from "../src/legacy/utils/charts";
 
 export default class extends Controller {
   static values = { data: Object };
