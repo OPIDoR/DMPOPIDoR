@@ -19,7 +19,7 @@ class PlanExportsController < ApplicationController
     if params[:export_template].present? && !params[:export_template].eql?('standard')
       && !params[:export_template].include?('rda')
       return show_with_export_template(params[:plan_id], params[:export_template],
-                                       request.format.symbol.to_s)
+                                       params[:format])
     end
     return show_json if request.format.json?
 

@@ -23,15 +23,23 @@ document.addEventListener("turbo:load", () => {
       .find(`li[data-format="standard"] input[type="radio"]`)
       .prop("checked", true);
     if (
-      exportTemplates.find(
-        `li.proteidor-format[data-format="${downloadFormat}"]`,
-      ).length > 0
+      exportTemplates.find(`li[data-format="${downloadFormat}"]`).length > 0
     ) {
       exportTemplates.show();
-      exportTemplates.find("li.proteidor-format").hide();
-      exportTemplates
-        .find(`li.proteidor-format[data-format="${downloadFormat}"]`)
-        .show();
+      exportTemplates.find("li").hide();
+      exportTemplates.find(`li[data-format="${downloadFormat}"]`).show();
+      if (["html", "pdf", "docx", "json"].includes(downloadFormat)) {
+        exportTemplates
+          .find(`li[data-format="standard"]`)
+          .show()
+          .find(`input[type="radio"]`)
+          .prop("checked", true);
+      } else {
+        exportTemplates
+          .find(`li[data-format="${downloadFormat}"] input[type="radio"]`)
+          .last()
+          .prop("checked", true);
+      }
     } else {
       exportTemplates.hide();
     }

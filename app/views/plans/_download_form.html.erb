@@ -82,14 +82,7 @@
     <h2><%= _('Format') %></h2>
     <div class="row">
       <div class="control mb-3 col-sm-2">
-        <%
-          valid_formats = if @plan.structured?
-                      Settings::Template::VALID_FORMATS
-                    else
-                      Settings::Template::VALID_FORMATS - ["json"]
-                    end
-        %>
-        <%= select_tag :format, options_for_select(valid_formats, :pdf),
+        <%= select_tag :format, options_for_select(@valid_formats, :pdf),
                       class: 'form-select', "aria-labelledby": "format" %>
       </div>
     </div>
