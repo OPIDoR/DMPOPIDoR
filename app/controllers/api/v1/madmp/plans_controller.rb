@@ -25,19 +25,23 @@ module Api
           end
 
           plan_fragment = plan.json_fragment
-          export_format = params[:export_format]
-          respond_to do |format|
-            format.json
-            if export_format.include?('rda')
-              render "shared/export/madmp_export_templates/#{export_format}/plan", locals: {
-                dmp: plan_fragment, selected_research_outputs:
-              }
-            else
-              render 'shared/export/madmp_export_templates/default/plan', locals: {
-                dmp: plan_fragment, selected_research_outputs:
-              }
+          export_format = params[:export_format] || 'standard'
+          if export_format.eql?('pdf')
+            show_pdf(plan, selected_research_outputs)
+          else
+            respond_to do |format|
+              format.json do
+                if export_format.include?('rda')
+                  render "shared/export/madmp_export_templates/#{export_format}/plan", locals: {
+                    dmp: plan_fragment, selected_research_outputs:
+                  }
+                else
+                  render 'shared/export/madmp_export_templates/default/plan', locals: {
+                    dmp: plan_fragment, selected_research_outputs:
+                  }
+                end
+              end
             end
-            return
           end
         rescue ActiveRecord::RecordNotFound
           render_error(errors: [_('Plan not found')], status: :not_found)
@@ -137,6 +141,27 @@ module Api
             r == { 'dbid' => research_output_id }
           end
           plan_fragment
+        end
+
+        def show_pdf(plan, selected_research_outputs)
+          pdf_data = if plan.pdf_data.present?
+                       plan.pdf_data
+                     else
+                       Export::PlanPdfGenerator.new(plan, client, nil, selected_research_outputs,
+                                                    generate_options(plan)).call
+                     end
+          send_data pdf_data, filename: 'export.pdf'
+        end
+
+        def generate_options(plan)
+          options = {}
+          options[:show_coversheet]         = true
+          options[:show_sections_questions] = true
+          options[:show_unanswered]         = true
+          options[:show_custom_sections]    = true
+          options[:show_research_outputs]   = true
+          options[:public_plan] = (plan.publicly_visible? || false)
+          options
         end
 
         def query_params
