@@ -1,0 +1,4 @@
+.errorMessage {
+  font-weight: bold;
+  color: var(--rust);
+}

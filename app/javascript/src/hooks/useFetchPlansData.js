@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { researchOutput } from "../services";
+import * as researchOutput from "../api/researchOutput.js";
 
 function useFetchPlansData(dataType = null, className = null, shown = true) {
   const [data, setData] = useState(null);

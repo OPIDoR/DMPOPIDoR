@@ -2,19 +2,19 @@ import { Controller } from "@hotwired/stimulus";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
-import NewsPageLayout from "../src/components/news/NewsPageLayout.jsx";
-import CommentsList from "../src/components/Comments/CommentsList.jsx";
-import ContributorsTabLayout from "../src/components/ContributorsTab/ContributorsTabLayout.jsx";
-import GeneralInfoLayout from "../src/components/GeneralInfo/GeneralInfoLayout.jsx";
-import PlanCreationLayout from "../src/components/PlanCreation/PlanCreationLayout.jsx";
-import WritePlanLayout from "../src/components/WritePlan/WritePlanLayout.jsx";
-import HelpLayout from "../src/components/Help/HelpLayout.jsx";
-import StaticPagesLayout from "../src/components/StaticPages/StaticPagesLayout.jsx";
-import GlossaryLayout from "../src/components/Glossary/GlossaryLayout.jsx";
-import CookieConsent from "../src/components/CookieConsent/index.jsx";
-import BackToTop from "../src/components/BackToTop/index.jsx";
-import SharedLabelLayout from "../src/components/SharedLabel/SharedLabelLayout.jsx";
-import GuidanceManagementLayout from "../src/components/Administration/GuidancesManagement/GuidanceManagementLayout.jsx";
+import NewsPageLayout from "../src/features/news/NewsPageLayout.jsx";
+import GlossaryLayout from "../src/features/glossary/GlossaryLayout.jsx";
+import StaticPagesLayout from "../src/features/staticPages/StaticPagesLayout.jsx";
+import HelpLayout from "../src/features/help/HelpLayout.jsx";
+import CookieConsent from "../src/features/cookieConsent/index.jsx";
+import GeneralInfoLayout from "../src/features/generalInfo/GeneralInfoLayout.jsx";
+import PlanCreationLayout from "../src/features/planCreation/PlanCreationLayout.jsx";
+import ContributorsTabLayout from "../src/features/contributors/ContributorsTabLayout.jsx";
+import GuidanceManagementLayout from "../src/features/administration/guidancesManagement/GuidanceManagementLayout.jsx";
+import SharedLabelLayout from "../src/components/layouts/SharedLabelLayout.jsx";
+import CommentsList from "../src/features/comments/CommentsList.jsx";
+import WritePlanLayout from "../src/features/writePlan/WritePlanLayout.jsx";
+import BackToTop from "../src/components/ui/backToTop/index.jsx";
 
 const modules = {
   NewsPageLayout,

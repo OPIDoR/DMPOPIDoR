@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from "react";
-import { FormsContext } from "../components/context/FormsContext";
-import { madmpFragment } from "../services";
+import { FormsContext } from "../context/FormsContext.jsx";
+import * as madmpFragment from "../api/madmpFragment.js";
 
 function useLoadRegistry(registryName) {
   const { loadedRegistries, setLoadedRegistries } = useContext(FormsContext);

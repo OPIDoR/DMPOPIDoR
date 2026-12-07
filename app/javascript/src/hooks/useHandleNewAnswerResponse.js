@@ -1,7 +1,7 @@
 import { useCallback, useContext } from "react";
 import unionBy from "lodash.unionby";
-import { FormsContext } from "../components/context/FormsContext";
-import { SectionsContext } from "../components/context/SectionsContext";
+import { FormsContext } from "../context/FormsContext";
+import { SectionsContext } from "../context/SectionsContext";
 
 function useHandleNewAnswerResponse() {
   const { setFormData, setLoadedTemplates } = useContext(FormsContext);
