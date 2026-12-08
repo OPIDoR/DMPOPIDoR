@@ -113,20 +113,8 @@ class PlanExportsController < ApplicationController
               filename: "#{file_name}.pdf"
   end
 
-  # rubocop:disable-next Metrics/AbcSize
   def show_json
     skip_authorization
-
-    json_plan = JsonPlan.find_by(plan_id: params[:plan_id])
-    return head :not_found unless json_plan
-
-    json_data = json_plan.data
-
-    if @selected_research_outputs
-      json_data['researchOutput'] = json_data['researchOutput'].filter do |ro|
-        @selected_research_outputs.include?(ro['research_output_id'].to_s)
-      end
-    end
 
     json_format = params[:json_format]
 
@@ -136,10 +124,13 @@ class PlanExportsController < ApplicationController
         locals: { dmp: @plan.json_fragment,
                   selected_research_outputs: @selected_research_outputs || @plan.research_output_ids }
       )
-      return send_data rendered_json, filename: "#{file_name}_#{json_format}.json"
-    end
+      send_data rendered_json, filename: "#{file_name}_#{json_format}.json"
+    else
+      json_data = fetch_json_data(params[:plan_id], @selected_research_outputs)
+      return head :not_found unless json_data
 
-    send_data json_data.to_json, filename: "#{file_name}_#{json_format}.json"
+      send_data json_data.to_json, filename: "#{file_name}_#{json_format}.json"
+    end
   end
 
   def file_name
