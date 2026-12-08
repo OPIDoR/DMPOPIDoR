@@ -9,7 +9,7 @@ excluded_types = %w[software].freeze
 json.dataset research_outputs do |research_output|
   dataset = research_output.json_fragment
   next if excluded_types.include?(dataset.additional_info["dataType"].downcase)
-  next unless selected_datasets.include?(dataset.data["research_output_id"])
+  next unless selected_datasets.map(&:to_s).include?(research_output.id.to_s)
 
   dataset_title = dataset.research_output_description.data["title"]
   json.dataset_id do

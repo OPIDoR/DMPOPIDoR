@@ -116,9 +116,6 @@ class PlanExportsController < ApplicationController
   def show_json
     skip_authorization
 
-    json_data = fetch_json_data(params[:plan_id], @selected_research_outputs)
-    return head :not_found unless json_data
-
     json_format = params[:export_template] || 'standard'
 
     if json_format.include?('rda')
@@ -127,10 +124,13 @@ class PlanExportsController < ApplicationController
         locals: { dmp: @plan.json_fragment,
                   selected_research_outputs: @selected_research_outputs || @plan.research_output_ids }
       )
-      return send_data rendered_json, filename: "#{file_name}_#{json_format}.json"
-    end
+      send_data rendered_json, filename: "#{file_name}_#{json_format}.json"
+    else
+      json_data = fetch_json_data(params[:plan_id], @selected_research_outputs)
+      return head :not_found unless json_data
 
-    send_data json_data.to_json, filename: "#{file_name}_#{json_format}.json"
+      send_data json_data.to_json, filename: "#{file_name}_#{json_format}.json"
+    end
   end
 
   # rubocop:disable-next Metrics/AbcSize
