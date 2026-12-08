@@ -92,8 +92,10 @@ class ClassicResearchOutputsController < ApplicationController
           'role' => _('Contact Person')
         }
       )
-      render turbo_stream: turbo_stream.replace(@research_output, partial: 'research_outputs/research_output',
-                                                                  locals: { research_output: @research_output })
+      render turbo_stream: turbo_stream.replace(@research_output,
+                                                partial: 'research_outputs/research_output',
+                                                locals: { research_output: @research_output,
+                                                          can_delete: @plan.research_output_ids.length > 1 })
     else
       flash[:alert] = failure_message(@research_output, _('update'))
       redirect_to(action: 'index')
