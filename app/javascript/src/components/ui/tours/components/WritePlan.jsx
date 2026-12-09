@@ -31,7 +31,7 @@ export default (t) => [
     },
   },
   {
-    element: "#accordion-guidance-choice",
+    element: "#guidance-choice-collapse",
     popover: {
       title: t("selectGuidances"),
       description: `<div style="display: flex; align-items: center; height: 100px;">
