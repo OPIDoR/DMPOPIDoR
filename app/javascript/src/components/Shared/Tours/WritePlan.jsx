@@ -2,6 +2,7 @@ import { TbBulbFilled } from "react-icons/tb";
 import { BsGear } from "react-icons/bs";
 import { IoShuffleOutline } from "react-icons/io5";
 import { FaEnvelope, FaWrench } from "react-icons/fa";
+import { BiDownload } from "react-icons/bi";
 import { renderToStaticMarkup } from "react-dom/server";
 import CommentSVG from "../CommentSVG";
 
@@ -12,6 +13,7 @@ const icons = {
   FaEnvelope,
   FaWrench,
   CommentSVG,
+  BiDownload,
 };
 
 const showIcon = (name, size) => {
@@ -58,13 +60,18 @@ export default (t) => [
           </div>
 
           <div style="display: flex; align-items: center; height: 70px;">
-            <div style="margin: -10px 10px 0 10px;">${showIcon("CommentSVG", 32)}</div>
+            <div style="margin: -10px 5px 0 5px">${showIcon("CommentSVG", 32)}</div>
             <p>${t("viewCommentsSharedByCollaborators")}</p>
           </div>
 
           <div style="display: flex; align-items: center; height: 70px;">
             <div style="margin: -20px 10px 0 10px;">${showIcon("IoShuffleOutline", 32)}</div>
             <p>${t("chooseAppropriateFormForDataManagementService")}</p>
+          </div>
+
+          <div style="display: flex; align-items: center; height: 70px;">
+            <div style="margin: -15px 10px 0 10px;">${showIcon("BiDownload", 32)}</div>
+            <p>${t("reuseResearchOutputInfoFromPlans")}</p>
           </div>
 
           <div style="display: flex; align-items: center; height: 70px;">
