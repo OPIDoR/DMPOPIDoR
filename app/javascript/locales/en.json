@@ -324,5 +324,6 @@
   "answerImportSuccess": "Answer succesfully imported",
   "researchOutputHasNewComments": "This research output has new comments",
   "selectPlanFromList": "Select a plan from the list",
-  "selectResearchOutputFromList": "Select a researchOutput from the list"
+  "selectResearchOutputFromList": "Select a researchOutput from the list",
+  "reuseResearchOutputInfoFromPlans": "Reuse a research output's information from plans you have access to and from public research entity plans."
 }

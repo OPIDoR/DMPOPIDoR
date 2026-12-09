@@ -266,7 +266,12 @@ function GuidanceSelector({
                 <TbBulbFilled
                   fill={"var(--rust)"}
                   size={38}
-                  style={{ marginRight: "10px", color: "var(--rust)" }}
+                  style={{
+                    marginRight: "10px",
+                    color: "var(--rust)",
+                    width: "80px",
+                    height: "50px",
+                  }}
                 />
                 <span
                   id="guidance-choice-collapse-text"
