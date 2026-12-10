@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_13_110134) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_142308) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -334,6 +334,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_13_110134) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["data"], name: "idx_json_plans_data_gin", using: :gin
+    t.index ["data"], name: "index_json_plans_on_data", opclass: :jsonb_path_ops, using: :gin
     t.index ["dmp_id"], name: "index_json_plans_on_dmp_id"
     t.index ["plan_id"], name: "index_json_plans_on_plan_id"
   end
