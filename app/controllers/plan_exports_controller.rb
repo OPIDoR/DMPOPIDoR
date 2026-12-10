@@ -133,6 +133,20 @@ class PlanExportsController < ApplicationController
     end
   end
 
+  def fetch_json_data(plan_id, selected_research_outputs)
+    json_plan = JsonPlan.find_by(plan_id:)
+    return nil unless json_plan.present?
+
+    json_data = json_plan.data
+
+    return {} unless selected_research_outputs
+
+    json_data['researchOutput'] = json_data['researchOutput'].filter do |ro|
+      selected_research_outputs.include?(ro['research_output_id'].to_s)
+    end
+    json_data
+  end
+
   def file_name
     # Sanitize bad characters and replace spaces with underscores
     ret = @plan.title
