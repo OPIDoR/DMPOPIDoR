@@ -49,7 +49,7 @@ module ExternalApis
         resp = http_post(
           uri: "#{api_base_url}#{export_path}/#{template_id}/#{format}",
           additional_headers: {},
-          data: { dmpData: json_plan }.to_json
+          data: { 'dmpData' => json_plan }.to_json
         )
 
         unless resp.present? && [200, 201].include?(resp.code)
