@@ -9,6 +9,7 @@
 - [4.5.2] Correction de l'absence de dataset dans l'export RDA (#18952)
 - [4.5.2] Correction de création de produit de recher dans les plans classiques (#18965)
 - [4.5.2] Mise à jour de la visite guidée (#18780)
+- [4.5.2] Ajout du format d'export 'pdf' dans l'API MADMP VI
 
 
 ## 26/11/2026
