@@ -2,6 +2,15 @@
 
 **Attention** Cette liste de changements concerne les déploiements sur nos serveurs de test en interne.
 
+## 10/12/2026
+- Ajout de l'export Proteidor dans l'onglet Télécharger (#18803)
+  - Possibilité de choisir un template d'export ou le format interne au service Editer (Format DMP OPIDoR)
+- Refonte de l'édition des recommandations (#14141)
+- [4.5.2] Correction de l'absence de dataset dans l'export RDA (#18952)
+- [4.5.2] Correction de création de produit de recher dans les plans classiques (#18965)
+- [4.5.2] Mise à jour de la visite guidée (#18780)
+
+
 ## 26/11/2026
 - Correction d'un problème de filtrage des produits de recherche lors de l'import de réponse
 - Suppression des options de formatage pour l'export PDF (#18887)
