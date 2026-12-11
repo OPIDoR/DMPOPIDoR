@@ -2,6 +2,12 @@
 
 **Attention** Cette liste de changements concerne les déploiements sur nos serveurs de test en interne.
 
+## 11/12/2026
+- Refonte du filtrage des plans dans l'API V2
+  - Refactoring du code de construction des requêtes de filtrage pour l'API REST et GraphQL
+- Ajout du context du plan lors de la récupération de la liste des formats d'export Proteidor
+- [4.5.2] Correction du problème d'export JSON des plans avec 1 produit de recherche
+
 ## 10/12/2026
 - Ajout de l'export Proteidor dans l'onglet Télécharger (#18803)
   - Possibilité de choisir un template d'export ou le format interne au service Editer (Format DMP OPIDoR)
