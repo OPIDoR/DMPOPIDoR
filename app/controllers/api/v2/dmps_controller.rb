@@ -13,10 +13,12 @@ module Api
           total_count: plans.size,
           items: plans.map do |plan|
             {
-              dmp: Export::RdaV11::StandardToRda.new(plan).call
+              dmp: Export::RdaV11::StandardToRda.new(plan.plan).call
             }
           end
         }
+      rescue ActionController::BadRequest => e
+        render_error(errors: [e], status: :not_found)
       end
 
       def show

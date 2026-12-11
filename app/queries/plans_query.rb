@@ -22,6 +22,9 @@ class PlansQuery
   DEFAULT_SORT_BY = 'created'
   DEFAULT_SORT_DIRECTION = 'desc'
 
+  YES_VALUES = %w[oui yes].freeze
+  NO_VALUES = ['non', 'no', 'ne sais pas', 'unknown'].freeze
+
   def initialize(client, params, id = nil)
     @user = client
     @params = params
@@ -30,10 +33,9 @@ class PlansQuery
 
   def call
     ids = @user.is_a?(ApiClient) ? plans_for_client : plans_for_user
-    plans = Plan.includes(:template, :research_outputs, :json_plans).where(id: ids.uniq,
-                                                                           template: { type: 'structured' })
+    plans = JsonPlan.where(plan_id: ids.uniq)
     if @id.present?
-      plans.where(id: @id)
+      plans.where(plan_id: @id)
     else
       apply_filters(plans)
     end
@@ -91,21 +93,27 @@ class PlansQuery
     valid_languages = @params[:languages].select { |lang| AVAILABLE_LANGUAGES.key?(lang) }
     return plans if valid_languages.empty?
 
-    plans.filter do |plan|
-      JsonPath.on(plan.json_plans.first.data, '$.meta.dmpLanguage').any? { |lang| valid_languages.include?(lang) }
-    end
+    conditions = valid_languages.map do |lang|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.meta.dmpLanguage', value: lang }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_contact_ids(plans)
     return plans unless @params[:contact_ids].present?
 
     allowed_contact_ids = @params[:contact_ids].map { |c| JSON.parse(c) }.to_set { |c| [c['type'], c['identifier']] }
-    plans.filter do |plan|
-      contact_persons = extract_json_path_data(plan, '$.meta.contact[*].person')
-      contact_persons.any? do |p|
-        allowed_contact_ids.include?([p['idType'], p['personId']])
-      end
-    end
+    conditions = allowed_contact_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.meta.contact[*].person.idType', value: type },
+         { field: '$.meta.contact[*].person.personId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_contributor_ids(plans)
@@ -117,24 +125,28 @@ class PlansQuery
         c['type'], c['identifier']
       ]
     end
-    plans.filter do |plan|
-      contributor_persons = extract_json_path_data(plan, '$..person')
-      contributor_persons.any? do |p|
-        allowed_contributor_ids.include?([p['idType'], p['personId']])
-      end
-    end
+    conditions = allowed_contributor_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: 'strict $.**.person.idType', value: type }, { field: 'strict $.**.person.personId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_datasets_ids(plans)
     return plans unless @params[:datasets_ids].present?
 
     allowed_datasets_ids = @params[:datasets_ids].map { |c| JSON.parse(c) }.to_set { |c| [c['type'], c['identifier']] }
-    plans.filter do |plan|
-      datasets = extract_json_path_data(plan, '$.researchOutput[*].researchOutputDescription')
-      datasets.any? do |p|
-        allowed_datasets_ids.include?([p['idType'], p['datasetId']])
-      end
-    end
+
+    conditions = allowed_datasets_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.researchOutput[*].researchOutputDescription.idType', value: type },
+         { field: '$.researchOutput[*].researchOutputDescription.datasetId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_metadata_standard_ids(plans)
@@ -145,62 +157,70 @@ class PlansQuery
         c['type'], c['identifier']
       ]
     end
-    plans.filter do |plan|
-      metadata_standards = extract_json_path_data(plan, '$.researchOutput[*].documentationQuality.metadataStandard[*]')
-      metadata_standards.any? do |m|
-        allowed_metadata_standard_ids.include?([m['idType'], m['metadataStandardId']])
-      end
-    end
+    conditions = allowed_metadata_standard_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.researchOutput[*].documentationQuality.metadataStandard[*].idType', value: type },
+         { field: '$.researchOutput[*].documentationQuality.metadataStandard[*].metadataStandardId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_dmp_ids(plans)
     return plans unless @params[:dmp_ids].present?
 
     allowed_dmp_ids = @params[:dmp_ids].map { |c| JSON.parse(c) }.to_set { |c| [c['type'], c['identifier']] }
-    plans.filter do |plan|
-      dmp_id = extract_json_path_data(plan, '$.meta')
-      dmp_id.any? do |d|
-        allowed_dmp_ids.include?([d['idType'], d['dmpId']])
-      end
-    end
+    conditions = allowed_dmp_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.meta.idType', value: type }, { field: '$.meta.dmpId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_funder_ids(plans)
     return plans unless @params[:funder_ids].present?
 
     allowed_funder_ids = @params[:funder_ids].map { |c| JSON.parse(c) }.to_set { |c| [c['type'], c['identifier']] }
-    plans.filter do |plan|
-      funders = extract_json_path_data(plan, '$.project.funding[*].funder')
-      funders.any? do |f|
-        allowed_funder_ids.include?([f['idType'], f['funderId']])
-      end
-    end
+    conditions = allowed_funder_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.project.funding[*].funder.idType', value: type },
+         { field: '$.project.funding[*].funder.funderId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_grant_ids(plans)
     return plans unless @params[:grant_ids].present?
 
-    allowed_grant_ids = @params[:grant_ids].map { |c| JSON.parse(c) }.to_set { |c| [c['identifier']] }
-    plans.filter do |plan|
-      fundings = extract_json_path_data(plan, '$.project.funding[*]')
-      fundings.any? do |f|
-        allowed_grant_ids.include?([f['grantId']])
-      end
-    end
+    allowed_grant_ids = @params[:grant_ids].map { |c| JSON.parse(c) }.to_set { |c| [c['type'], c['identifier']] }
+    conditions = allowed_grant_ids.map do |type, id|
+      "(#{JsonbQueryBuilder.build_conditions(
+        [{ field: '$.project.funding[*].idType', value: type },
+         { field: '$.project.funding[*].grantId', value: id }],
+        operator: 'AND', field: 'data'
+      )})"
+    end.join(' OR ')
+    plans.where(conditions)
   end
 
   def apply_ethical_issues_exist(plans)
-    return plans unless @params[:ethical_issues_exist].present?
+    raw = @params[:ethical_issues_exist]
+    return plans unless raw.present?
 
-    yes_values = %w[oui yes]
-    no_values = %w[non no "ne sais pas" unknown]
+    ethical_issues_exist = if YES_VALUES.include?(raw) then YES_VALUES
+                           elsif NO_VALUES.include?(raw) then NO_VALUES
+                           else raise ActionController::BadRequest, 'ethical_issues_exist invalid'
+                           end
 
-    ethical_issues_exist = yes_values.include?(@params[:ethical_issues_exist])
-    plans.filter do |plan|
-      ethical_issues = extract_json_path_data(plan, '$.researchOutput[*].researchOutputDescription.hasEthicalIssues')
-                       .map(&:downcase)
-      ethical_issues_exist ? yes_values.intersect?(ethical_issues) : no_values.intersect?(ethical_issues)
-    end
+    regex = "^(#{ethical_issues_exist.join('|')})$"
+    path = "$.researchOutput[*].researchOutputDescription ? (@.hasEthicalIssues like_regex \"#{regex}\" flag \"i\")"
+
+    plans.where('jsonb_path_exists(data, ?::jsonpath)', path)
   end
 
   def apply_embargo_before(plans)
@@ -235,7 +255,7 @@ class PlansQuery
   private
 
   def extract_json_path_data(plan, path)
-    JsonPath.on(plan.json_plans.first.data, path)
+    JsonPath.on(plan.data, path)
   end
 
   def plans_for_client
