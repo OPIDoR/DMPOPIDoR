@@ -36,10 +36,10 @@ module ExternalApis
         resp&.code == 200
       end
 
-      def formats
+      def formats(context = 'project')
         return [] unless active? && formats_path.present?
 
-        resp = http_get(uri: "#{api_base_url}#{formats_path}")
+        resp = http_get(uri: "#{api_base_url}#{formats_path}?context=#{context}")
         JSON.parse(resp.body)
       end
 

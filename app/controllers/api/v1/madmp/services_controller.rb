@@ -47,7 +47,7 @@ module Api
 
         # GET /api/v1/madmp/services/proteidor/formats
         def proteidor_formats
-          render json: ExternalApis::ProteidorService.formats
+          render json: ExternalApis::ProteidorService.formats(params[:context])
         end
       end
     end

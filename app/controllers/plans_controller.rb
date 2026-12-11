@@ -354,7 +354,8 @@ class PlansController < ApplicationController
     @valid_formats = Settings::Template::VALID_FORMATS
     if @plan.structured?
       if Rails.configuration.x.dmpopidor.front[:enable_proteidor_exports]
-        formats = ExternalApis::ProteidorService.formats
+        context = @plan.context.eql?('research_entity') ? 'entity' : 'project'
+        formats = ExternalApis::ProteidorService.formats(context)
         @valid_formats = (@valid_formats + formats.reject { |_k, v| v.empty? }.keys.map(&:downcase)).uniq
         @export_templates = formats
       end
