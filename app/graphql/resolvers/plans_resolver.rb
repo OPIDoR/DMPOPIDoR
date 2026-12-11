@@ -3,8 +3,6 @@
 module Resolvers
   # PlansResolver is responsible for resolving a paginated list of plans based on optional filters and sorting criteria.
   class PlansResolver < GraphQL::Schema::Resolver
-    include JsonbQueryHelper
-
     type Types::PlanResultType, null: false
     instance_eval(&Types::SharedFields::SHARED_PLAN_ARGUMENTS)
 
@@ -42,8 +40,8 @@ module Resolvers
       results = JsonPlan
                 .then do |rel|
         if filter.present?
-          rel.where(*JsonbQueryHelper.build_jsonb_filters(filter,
-                                                          field: 'data'))
+          rel.where(*JsonbQueryBuilder.build_jsonb_filters(filter,
+                                                           field: 'data'))
         else
           rel
         end
