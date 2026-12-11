@@ -27,7 +27,7 @@
         </ul>
       </div>
     <% else %>
-      <%= hidden_field_tag(:research_output_id, @research_outputs[0].id) %>
+      <%= hidden_field_tag("research_outputs[]", @research_outputs[0].id) %>
     <% end %>
     <% if @phase_options.length > 1 %>
       <div class="form-group phase-selection">
