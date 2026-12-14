@@ -24,6 +24,7 @@ import TooltipInfoIcon from "../../../../components/ui/TooltipInfoIcon.jsx";
 
 import useLoadRegistry from "../../../../hooks/useLoadRegistry.js";
 import useLoadTemplate from "../../../../hooks/useLoadTemplate.js";
+import SortableTable from "../../../../components/data/SortableTable.jsx";
 
 function SelectSingleObject({
   label,
@@ -49,6 +50,33 @@ function SelectSingleObject({
     availableRegistries[0],
   );
   const [showNestedForm, setShowNestedForm] = useState(false);
+
+  const columns = [
+    {
+      key: "fragment",
+      label: t("selectedValue"),
+      style: { width: "90%" },
+      render: (el) => parsePattern(el, template?.schema?.to_string),
+    },
+    {
+      key: "actions",
+      label: null,
+      style: { width: "10%" },
+      render: () => (
+        <>
+          <ViewEditComponent
+            onClick={handleEditFragment}
+            className={styles.icon}
+          />
+          <FaXmark
+            onClick={(e) => handleDeleteList(e)}
+            className={styles.icon}
+          />
+        </>
+      ),
+    },
+  ];
+
   /**
    * Memoized values
    */
@@ -294,33 +322,12 @@ function SelectSingleObject({
       )}
 
       {!fragmentEmpty(selectedValue) && !showNestedForm && (
-        <table style={{ marginTop: "20px" }} className="table">
-          <thead>
-            <tr>
-              <th scope="col">{t("selectedValue")}</th>
-              <th scope="col"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {[selectedValue].map((el, idx) => (
-              <tr key={idx}>
-                <td style={{ width: "90%" }}>
-                  {parsePattern(el, template?.schema?.to_string)}
-                </td>
-                <td style={{ width: "10%" }}>
-                  <ViewEditComponent
-                    onClick={handleEditFragment}
-                    className={styles.icon}
-                  />
-                  <FaXmark
-                    onClick={(e) => handleDeleteList(e)}
-                    className={styles.icon}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <SortableTable
+          data={[selectedValue]}
+          columns={columns}
+          tableProps={{ hover: false, striped: true }}
+          style={{ marginTop: "20px" }}
+        />
       )}
       {/* *************Select registry************* */}
     </div>

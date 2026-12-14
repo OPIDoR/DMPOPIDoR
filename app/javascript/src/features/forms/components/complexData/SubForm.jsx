@@ -18,6 +18,7 @@ import swalUtils from "../../../../utils/swalUtils.js";
 import TooltipInfoIcon from "../../../../components/ui/TooltipInfoIcon.jsx";
 import CustomButton from "../../../../components/ui/CustomButton.jsx";
 import NestedForm from "../../NestedForm.jsx";
+import SortableTable from "../../../../components/data/SortableTable.jsx";
 
 function SubForm({
   label,
@@ -42,6 +43,32 @@ function SubForm({
   const savedFragment = useMemo(() => {
     return field?.value || null;
   }, [field.value]);
+
+  const columns = [
+    {
+      key: "fragment",
+      label: null,
+      style: { width: "90%" },
+      render: (el) => parsePattern(el, template?.schema?.to_string),
+    },
+    {
+      key: "actions",
+      label: null,
+      style: { width: "10%" },
+      render: () => (
+        <>
+          <ViewEditComponent
+            onClick={handleEditFragment}
+            className={styles.icon}
+          />
+          <FaXmark
+            onClick={(e) => handleDeleteList(e)}
+            className={styles.icon}
+          />
+        </>
+      ),
+    },
+  ];
 
   /**
    * Callback functions
@@ -134,33 +161,12 @@ function SubForm({
         )}
 
         {!fragmentEmpty(savedFragment) && !showNestedForm && (
-          <table style={{ marginTop: "20px" }} className="table">
-            <thead>
-              <tr>
-                <th scope="col"></th>
-                <th scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {[savedFragment].map((el, idx) => (
-                <tr key={idx}>
-                  <td style={{ width: "90%" }}>
-                    {parsePattern(el, template?.schema?.to_string)}
-                  </td>
-                  <td style={{ width: "10%" }}>
-                    <ViewEditComponent
-                      onClick={handleEditFragment}
-                      className={styles.icon}
-                    />
-                    <FaXmark
-                      onClick={(e) => handleDeleteList(e)}
-                      className={styles.icon}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <SortableTable
+            data={[savedFragment]}
+            columns={columns}
+            tableProps={{ hover: false, striped: true }}
+            style={{ marginTop: "20px" }}
+          />
         )}
 
         {!readonly && fragmentEmpty(savedFragment) && (

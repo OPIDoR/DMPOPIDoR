@@ -24,6 +24,7 @@ import {
 } from "../../../../utils/GeneratorUtils.js";
 
 import CustomSelect from "../../../../components/ui/CustomSelect.jsx";
+import SortableTable from "../../../../components/data/SortableTable.jsx";
 
 function SelectMultipleString({
   label,
@@ -46,6 +47,29 @@ function SelectMultipleString({
   const [selectedRegistry, setSelectedRegistry] = useState(
     availableRegistries[0],
   );
+
+  const columns = [
+    {
+      key: "element",
+      label: header,
+      render: (el, idx) => (
+        <>
+          <div className={styles.cell_content}>
+            <div>{el}</div>
+            <div className={styles.table_container}>
+              {!readonly && (
+                <FaXmark
+                  onClick={(e) => handleDeleteList(e, idx)}
+                  size={18}
+                  className={styles.icon}
+                />
+              )}
+            </div>
+          </div>
+        </>
+      ),
+    },
+  ];
 
   /**
    * Memoized values
@@ -227,37 +251,12 @@ function SelectMultipleString({
       {/* *************Select registry************* */}
 
       <div style={{ margin: "20px 2px 20px 2px" }}>
-        {selectedValues && (
-          <table style={{ marginTop: "0px" }} className="table">
-            {header && (
-              <thead>
-                <tr>
-                  <th scope="col">{header}</th>
-                </tr>
-              </thead>
-            )}
-            <tbody>
-              {selectedValues.map((el, idx) => (
-                <tr key={idx}>
-                  <td style={{ width: "100%" }}>
-                    <div className={styles.cell_content}>
-                      <div>{el} </div>
-                      <div className={styles.table_container}>
-                        {!readonly && (
-                          <FaXmark
-                            onClick={(e) => handleDeleteList(e, idx)}
-                            size={18}
-                            className={styles.icon}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+        <SortableTable
+          columns={columns}
+          data={selectedValues}
+          tableProps={{ hover: false, striped: true }}
+          header={false}
+        />
       </div>
     </div>
   );
