@@ -11,6 +11,7 @@ function SortableTable({
   tableProps = {},
   pageSize = 10,
   loading = false,
+  header = true,
 }) {
   const { t } = useTranslation();
   const [displayedData, setDisplayedData] = useState([]);
@@ -69,39 +70,40 @@ function SortableTable({
       <Table {...tableProps}>
         <thead>
           <tr>
-            {columns.map((column) => (
-              <th
-                key={column.key}
-                onClick={() => handleSort(column.key)}
-                style={
-                  column.sortable && { cursor: "pointer", userSelect: "none" }
-                }
-              >
-                {column.label} {renderSortIcon(column.key)}
-              </th>
-            ))}
+            {header &&
+              columns.map((column) => (
+                <th
+                  key={column.key}
+                  onClick={() => handleSort(column.key)}
+                  style={
+                    column.sortable && { cursor: "pointer", userSelect: "none" }
+                  }
+                >
+                  {column.label} {renderSortIcon(column.key)}
+                </th>
+              ))}
           </tr>
         </thead>
         <tbody>
-          {sortedColumnData.length > 0 ? (
-            sortedColumnData.map((row, rowIndex) => (
-              <tr key={row.id ?? rowIndex}>
-                {columns.map((column) =>
-                  column.render ? (
-                    <td key={column.key}>{column.render(row)}</td>
-                  ) : (
-                    <td key={column.key}>{row[column.key]}</td>
-                  ),
-                )}
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={columns.length} style={{ textAlign: "center" }}>
-                {t("noData")}
-              </td>
-            </tr>
-          )}
+          {sortedColumnData.length > 0
+            ? sortedColumnData.map((row, rowIndex) => (
+                <tr key={row.id ?? rowIndex}>
+                  {columns.map((column) =>
+                    column.render ? (
+                      <td key={column.key}>{column.render(row, rowIndex)}</td>
+                    ) : (
+                      <td key={column.key}>{row[column.key]}</td>
+                    ),
+                  )}
+                </tr>
+              ))
+            : header && (
+                <tr>
+                  <td colSpan={columns.length} style={{ textAlign: "center" }}>
+                    {t("noData")}
+                  </td>
+                </tr>
+              )}
         </tbody>
       </Table>
 
