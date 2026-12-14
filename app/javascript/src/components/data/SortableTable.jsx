@@ -9,6 +9,7 @@ function SortableTable({
   columns = [],
   data = [],
   tableProps = {},
+  style = {},
   pageSize = 10,
   loading = false,
   header = true,
@@ -67,7 +68,7 @@ function SortableTable({
   return (
     <div style={{ position: "relative" }}>
       {loading && <CustomSpinner isOverlay={true} />}
-      <Table {...tableProps}>
+      <Table {...tableProps} style={style}>
         <thead>
           <tr>
             {header &&
@@ -90,9 +91,13 @@ function SortableTable({
                 <tr key={row.id ?? rowIndex}>
                   {columns.map((column) =>
                     column.render ? (
-                      <td key={column.key}>{column.render(row, rowIndex)}</td>
+                      <td key={column.key} style={column.style}>
+                        {column.render(row, rowIndex)}
+                      </td>
                     ) : (
-                      <td key={column.key}>{row[column.key]}</td>
+                      <td key={column.key} style={column.style}>
+                        {row[column.key]}
+                      </td>
                     ),
                   )}
                 </tr>
