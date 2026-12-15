@@ -297,10 +297,6 @@ Rails.application.routes.draw do
 
       get 'org_admin/:page', action: :org_admin, on: :collection, as: :org_admin
 
-      # Paginable actions for contributors
-      resources :contributors, only: %i[index] do
-        get 'index/:page', action: :index, on: :collection, as: :index
-      end
       # Paginable actions for research_outputs
       resources :research_outputs, only: %i[index] do
         get 'index/:page', action: :index, on: :collection, as: :index
