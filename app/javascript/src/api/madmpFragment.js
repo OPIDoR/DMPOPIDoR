@@ -64,7 +64,9 @@ const getPersons = async (dmpId) =>
   axios.get(`/madmp_fragments/load_fragments?dmp_id=${dmpId}&classname=person`);
 
 const getContributors = async (planId) =>
-  axios.get(`/plans/${planId}/contributors_data`);
+  axios.get(`/plans/${planId}/contributors`, {
+    headers: { Accept: "application/json" },
+  });
 
 const destroyContributor = async (fragmentId) =>
   axios.delete(

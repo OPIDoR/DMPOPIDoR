@@ -115,7 +115,6 @@ Rails.application.routes.draw do
     post 'import', action: :import_plan, on: :collection
     resource :export, only: [:show], controller: 'plan_exports'
 
-    # resources :contributors, only: %i[index]
     member do
       get 'structured_edit'
       get 'answer'
@@ -127,7 +126,6 @@ Rails.application.routes.draw do
       get 'guidance_groups', constraints: { format: [:json] }
       post 'guidance_groups', action: :select_guidance_groups, constraints: { format: [:json] }
       get 'guidances', action: :question_guidances, constraints: { format: [:json] }
-      get 'contributors_data', constraints: { format: [:json] }
       post 'duplicate'
       post 'visibility', constraints: { format: [:json] }
       post 'set_test', constraints: { format: [:json] }

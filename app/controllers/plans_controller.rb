@@ -543,9 +543,35 @@ class PlansController < ApplicationController
     }
   end
 
+  # GET (AJAX) /plans/:id/contributors
+  # rubocop:disable-next Metrics/AbcSize,Metrics/MethodLength
   def contributors
     @plan = Plan.find(params[:id])
     authorize @plan
+
+    respond_to do |format|
+      format.html
+      format.json do
+        dmp_fragment = @plan.json_fragment
+        contributors = dmp_fragment.persons.order(
+          Arel.sql("data->>'lastName', data->>'firstName'")
+        )
+        schema = MadmpSchema.find_by(name: 'PersonStandard')
+        render json: {
+          contributors: contributors.map do |contributor|
+            {
+              id: contributor.id,
+              data: contributor.get_full_fragment(with_ids: true),
+              roles: contributor.roles(include_ro_names: true)
+            }
+          end,
+          template: {
+            id: schema.id,
+            schema: schema.schema
+          }
+        }
+      end
+    end
   end
   # ============================
   # = Private instance methods =
