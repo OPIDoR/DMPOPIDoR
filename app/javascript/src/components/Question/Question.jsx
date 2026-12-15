@@ -68,11 +68,11 @@ function Question({ planId, question, questionIdx, sectionNumber, readonly }) {
       guidanceIcon: hasGuidances,
       commentIcon: true,
       formSelectorIcon:
-        isQuestionOpened &&
+        !readonly && isQuestionOpened &&
         !answer &&
         formSelectors[question?.madmp_schema?.classname],
       runsIcon: scriptsData.scripts.length > 0 && !!answer,
-      answerImportIcon: true,
+      answerImportIcon: !readonly,
     };
   }, [hasGuidances, answer, formSelectors, question, scriptsData]);
 
