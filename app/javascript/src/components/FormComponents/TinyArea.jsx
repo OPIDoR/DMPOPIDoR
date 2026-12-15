@@ -45,8 +45,8 @@ function TinyArea({ label, propName, tooltip, placeholder, readonly = false }) {
       statusbar: true,
       menubar: false,
       toolbar:
-        "bold italic underline | fontfamily fontsize | fontsizeselect forecolor | alignleft aligncenter alignright alignjustify | subscript superscript | bullist numlist indent outdent | link | table | charmap",
-      plugins: "table autoresize link advlist lists autolink charmap",
+        "bold italic underline | fontfamily fontsize | fontsizeselect forecolor | alignleft aligncenter alignright alignjustify | subscript superscript | bullist numlist indent outdent | link | table | charmap nonbreaking",
+      plugins: "table autoresize link advlist lists autolink charmap nonbreaking",
       browser_spellcheck: true,
       advlist_bullet_styles: "circle,disc,square", // Only disc bullets display on htmltoword
       target_list: false,
