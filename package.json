@@ -60,7 +60,7 @@
     "lodash.set": "^4.3.2",
     "lodash.unionby": "^4.8.0",
     "lodash.uniqueid": "^4.0.1",
-    "motion": "^14.0.0",
+    "motion": "^15.0.0",
     "number-to-text": "^0.4.1",
     "pretty-bytes": "^7.0.0",
     "react": "^19.1.0",
