@@ -8,7 +8,7 @@ module Export
       @formatting = @plan.settings(:export).formatting
       @hash = @plan.as_pdf(user, true)
       @selected_phases = selected_phases
-      @selected_research_outputs = selected_research_outputs
+      @selected_research_outputs = selected_research_outputs.map(&:to_s)
       @options = options || default_options
     end
 
