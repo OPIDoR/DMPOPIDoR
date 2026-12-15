@@ -20,8 +20,8 @@
       <span class="active-line"></span>
       <span class="active-bullet">&#x25cf;</span>
     </li>
-    <li role="contributors" class="nav-item <%= (active_page?(plan_contributors_path(plan)) ? "active" : "") %>">
-      <a href="<%= plan_contributors_path(plan) %>" class="nav-link" role="tab" aria-controls="content">
+    <li role="contributors" class="nav-item <%= (active_page?(contributors_plan_path(plan)) ? "active" : "") %>">
+      <a href="<%= contributors_plan_path(plan) %>" class="nav-link" role="tab" aria-controls="content">
         <%= inline_svg_tag "plan_navigation/contributors.svg", class: 'icon' %>
         <span class="active-text"><%= _("Contributors") %></span>
       </a>
@@ -41,8 +41,8 @@
     </li>
   <% end %>
   <% if plan.structured? %>
-    <li role="contributors" class="nav-item <%= (active_page?(plan_contributors_path(plan)) ? "active" : "") %>">
-      <a href="<%= plan_contributors_path(plan) %>" class="nav-link" role="tab" aria-controls="content">
+    <li role="contributors" class="nav-item <%= (active_page?(contributors_plan_path(plan)) ? "active" : "") %>">
+      <a href="<%= contributors_plan_path(plan) %>" class="nav-link" role="tab" aria-controls="content">
         <%= inline_svg_tag "plan_navigation/contributors.svg", class: 'icon' %>
         <span class="active-text"><%= _("Contributors") %></span>
       </a>

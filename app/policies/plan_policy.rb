@@ -133,4 +133,8 @@ class PlanPolicy < ApplicationPolicy
   def contributors_data?
     @record.readable_by?(@user.id)
   end
+
+  def contributors?
+    @record.readable_by?(@user.id)
+  end
 end

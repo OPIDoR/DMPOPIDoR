@@ -543,6 +543,10 @@ class PlansController < ApplicationController
     }
   end
 
+  def contributors
+    @plan = Plan.find(params[:id])
+    authorize @plan
+  end
   # ============================
   # = Private instance methods =
   # ============================
