@@ -1,6 +1,6 @@
-import SectionsProvider from "../context/SectionsContext.jsx";
-import Forms from "../context/FormsContext.jsx";
-import CommentsList from "./CommentsList.jsx";
+import Forms from "../../context/FormsContext";
+import SectionsProvider from "../../context/SectionsContext";
+import CommentsList from "./CommentsList";
 
 function CommentsLayout({
   answerId,
