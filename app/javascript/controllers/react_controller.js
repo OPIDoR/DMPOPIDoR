@@ -12,7 +12,7 @@ import PlanCreationLayout from "../src/features/planCreation/PlanCreationLayout.
 import ContributorsTabLayout from "../src/features/contributors/ContributorsTabLayout.jsx";
 import GuidanceManagementLayout from "../src/features/administration/guidancesManagement/GuidanceManagementLayout.jsx";
 import SharedLabelLayout from "../src/components/layouts/SharedLabelLayout.jsx";
-import CommentsList from "../src/features/comments/CommentsList.jsx";
+import CommentsLayout from "../src/features/comments/CommentsLayout.jsx";
 import WritePlanLayout from "../src/features/writePlan/WritePlanLayout.jsx";
 import BackToTop from "../src/components/ui/backToTop/index.jsx";
 
@@ -21,7 +21,7 @@ const modules = {
   GeneralInfoLayout,
   PlanCreationLayout,
   WritePlanLayout,
-  CommentsList,
+  CommentsLayout,
   ContributorsTabLayout,
   HelpLayout,
   StaticPagesLayout,

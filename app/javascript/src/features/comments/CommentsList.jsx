@@ -8,9 +8,6 @@ import { format } from "date-fns";
 import { fr, enGB } from "date-fns/locale";
 import { BiEdit } from "react-icons/bi";
 import { FaTrash } from "react-icons/fa6";
-
-import Global from "../../context/GlobalContext.jsx";
-
 import CommentEditor from "./CommentEditor.jsx";
 import CustomSpinner from "../../components/feedback/CustomSpinner.jsx";
 import CustomError from "../../components/feedback/CustomError.jsx";
@@ -253,7 +250,7 @@ function CommentsList({
    */
 
   return (
-    <Global>
+    <>
       {loading && <CustomSpinner />}
       {!loading && error && <CustomError error={error} />}
       {!loading && !error && comments && (
@@ -346,7 +343,7 @@ function CommentsList({
           )}
         </>
       )}
-    </Global>
+    </>
   );
 }
 
