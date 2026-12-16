@@ -2,6 +2,15 @@
 
 **Attention** Cette liste de changements concerne les déploiements sur nos serveurs de test en interne.
 
+## 16/12/2026
+- Correction d'un problème d'affichage de la liste des recommandations dans l'interface d'Administration
+- Migration des composants présents dans les formulaires affichant des tableaux (contributors, référentiels multiples) vers le composant générique affichant un tableau paramétrable
+- Nettoyage de code : Suppression d'une partie du code Roadmap gérant les contributeurs
+- [4.5.3] Ajout d'un bouton permettant l'ajout d'espace insécable dans les éditeurs (#19055)
+- [4.5.3] Correction d'un problème d'affichage des commentaires dans les plans classiques (#18998)
+- [4.5.3] Correction d'un problème d'affichage des produits de recherche dans l'export PDF/API
+- [4.5.3] Retrait de l'icone d'import de réponse dans les plans en lecture seule (#19056)
+
 ## 11/12/2026
 - Refonte du filtrage des plans dans l'API V2
   - Refactoring du code de construction des requêtes de filtrage pour l'API REST et GraphQL
