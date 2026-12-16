@@ -144,7 +144,7 @@ class Guidance < ApplicationRecord
 
   # rubocop:disable Metrics/AbcSize
   def self.serialize_json_response(guidance)
-    language = guidance.locale.present? ? Language.find_by(abbreviation: guidance.locale) : nil
+    language = Language.find_by(abbreviation: guidance.guidance_group.language_id)
     {
       id: guidance.id,
       text: guidance.text,
