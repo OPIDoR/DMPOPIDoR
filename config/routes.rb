@@ -177,10 +177,6 @@ Rails.application.routes.draw do
     get 'by_name/:name', action: :by_name, on: :collection
   end
 
-  get '/codebase/run', to: 'madmp_codebase#run', constraints: { format: [:json] }
-  get '/codebase/project_search', to: 'madmp_codebase#project_search', constraints: { format: [:json] }
-  get '/codebase/share', to: 'madmp_codebase#share', constraints: { format: [:json] }
-
   resources :guided_tour do
     get ':tour', action: :get_tour, on: :collection, constraints: { format: [:json] }
     post ':tour', action: :end_tour, on: :collection, constraints: { format: [:json] }
@@ -269,6 +265,9 @@ Rails.application.routes.draw do
           get 'orcid', action: :orcid, on: :collection, as: :orcid
           get 'loterre/*path', action: :loterre, on: :collection, as: :loterre
           get 'metadore', action: :metadore, on: :collection, as: :metadore
+          get 'codebase/run', action: :codebase_run, on: :collection, as: :codebase_run
+          get 'codebase/share', action: :codebase_share, on: :collection, as: :codebase_share
+          get 'codebase/project_search', action: :codebase_project_search, on: :collection, as: :codebase_project_search
           get 'proteidor/formats', action: :proteidor_formats, on: :collection, as: :proteidor_formats
         end
       end

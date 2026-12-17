@@ -20,12 +20,12 @@ const saveIsTestPlan = async (planId, isTestPlan) =>
  */
 const importProject = async (grantId, projectFragmentId, scriptName) =>
   axios.get(
-    `/codebase/project_search?project_id=${grantId}&fragment_id=${projectFragmentId}&script_name=${scriptName}`,
+    `/api/v1/madmp/services/codebase/project_search?project_id=${grantId}&fragment_id=${projectFragmentId}&script_name=${scriptName}`,
   );
 
 const share = async (grantId, projectFragmentId, apiClient) =>
   axios.get(
-    `/codebase/share?project_id=${grantId}&fragment_id=${projectFragmentId}&api_client=${apiClient}`,
+    `/api/v1/madmp/services/codebase/share?project_id=${grantId}&fragment_id=${projectFragmentId}&api_client=${apiClient}`,
   );
 
 export { saveIsTestPlan, importProject, share };

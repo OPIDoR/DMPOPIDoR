@@ -34,15 +34,15 @@ class MadmpFragmentPolicy < ApplicationPolicy
     @record.plan.readable_by?(@user.id) || @user == @record.plan.owner
   end
 
-  def run?
+  def codebase_run?
     @record.plan.editable_by?(@user.id) || @user == @record.plan.owner
   end
 
-  def project_search?
+  def codebase_project_search?
     @record.plan.editable_by?(@user.id) || @user == @record.plan.owner
   end
 
-  def share?
+  def codebase_share?
     @record.plan.editable_by?(@user.id) || @user == @record.plan.owner
   end
 end

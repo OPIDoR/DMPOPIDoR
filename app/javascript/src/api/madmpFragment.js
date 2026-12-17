@@ -93,7 +93,7 @@ const getAvailableForms = async (className, dataType, topic) =>
 
 const runScript = async (fragmentId, scriptName) =>
   axios.get(
-    `/codebase/run?fragment_id=${fragmentId}&script_name=${scriptName}`,
+    `/api/v1/madmp/services/codebase/run?fragment_id=${fragmentId}&script_name=${scriptName}`,
   );
 
 export {
