@@ -24,13 +24,7 @@
   <span class="badge bg-info status" data-status="saved-at">
     <%= _('Answered')%> <time class="timeago" datetime="<%= answer.updated_at.iso8601 %>"></time>
     <%= _(' by %{user_name}') %{ :user_name => answer.user.name } if answer.user.present? %>
-  </span><br>
-  <% email_list = email_trigger_list(answer) %>
-  <% unless email_list.blank? %>
-    <span class="badge bg-info status" data-status="saved-at">
-      <%= _('This answer triggers email(s) to ') + email_list %>
-    </span>
-  <% end %>
+  </span>
 <% else %>
   <span class="badge bg-info status" data-status="saved-at">
     <%= _('Question not answered.') %>
