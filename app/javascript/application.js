@@ -18,8 +18,6 @@ import "./src/legacy/utils/panelHeading";
 import "./src/legacy/utils/requiredField.js";
 import "./src/legacy/utils/tabHelper";
 import "./src/legacy/utils/tooltipHelper";
-// import './src/utils/cookiebanner';
-import "./src/legacy/utils/autoNumericHelper";
 
 // Specific functions from the Utilities files that will be made available to
 // the js.erb templates in the `window.x` statements below
@@ -36,13 +34,11 @@ import "./src/legacy/devise/passwords/edit";
 import "./src/legacy/devise/registrations/edit";
 import "./src/legacy/devise/registrations/new";
 import "./src/legacy/orgs/adminEdit.js";
-import "./src/legacy/orgs/shibbolethDs.js";
 import "./src/legacy/plans/download.js";
 import "./src/legacy/plans/index";
 import "./src/legacy/plans/researchOutputs.js";
 import "./src/legacy/plans/share.js";
 import "./src/legacy/publicTemplates/show.js";
-import "./src/legacy/roles/edit.js";
 import "./src/legacy/shared/createAccountForm.js";
 import "./src/legacy/shared/signInForm.js";
 import "./src/legacy/usage/index";
@@ -56,10 +52,7 @@ import "./src/legacy/orgAdmin/phases/preview";
 import "./src/legacy/orgAdmin/phases/show";
 import "./src/legacy/orgAdmin/questionOptions/index";
 import "./src/legacy/orgAdmin/questions/sharedEventHandlers.js";
-import "./src/legacy/orgAdmin/sections/index";
-import "./src/legacy/orgAdmin/templates/edit.js";
 import "./src/legacy/orgAdmin/templates/index";
-import "./src/legacy/orgAdmin/templates/new.js";
 
 // SuperAdmin view specific JS
 import "./src/legacy/superAdmin/apiClients/form.js";
