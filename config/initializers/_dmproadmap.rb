@@ -161,14 +161,6 @@ module DMPRoadmap
     config.x.shibboleth.login_url = ENV.fetch('SHIBBOLETH_LOGIN_URL', '/Shibboleth.sso/Login')
     config.x.shibboleth.logout_url = ENV.fetch('SHIBBOLETH_LOGOUT_URL', '/Shibboleth.sso/Logout?return=')
 
-    # If this value is set to true your users will be presented with a list of orgs that have a
-    # shibboleth identifier in the orgs_identifiers table. If it is set to false (default), the user
-    # will be driven out to your federation's discovery service
-    #
-    # A super admin will also be able to associate orgs with their shibboleth entityIds if this is set to true
-    config.x.shibboleth.use_filtered_discovery_service = ENV.fetch('SHIBBOLETH_USE_FILTERED_DISCOVERY_SERVICE',
-                                                                   false).to_s.casecmp('true').zero?
-
     # ------- #
     # LOCALES #
     # ------- #

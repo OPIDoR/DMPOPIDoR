@@ -4,9 +4,7 @@
 class OrgsController < ApplicationController
   include OrgSelectable
 
-  after_action :verify_authorized, except: %w[
-    shibboleth_ds shibboleth_ds_passthru search
-  ]
+  after_action :verify_authorized, except: %w[search]
   respond_to :html
 
   # Returns a list of active orgs in json
@@ -66,27 +64,6 @@ class OrgsController < ApplicationController
       identifiers = []
       attrs[:managed] = attrs[:managed] == '1'
 
-      # Handle Shibboleth identifier if that is enabled
-      if Rails.configuration.x.shibboleth.use_filtered_discovery_service
-        shib = IdentifierScheme.by_name('shibboleth').first
-
-        if shib.present? && attrs[:identifiers_attributes].present?
-          key = attrs[:identifiers_attributes].keys.first
-          entity_id = attrs[:identifiers_attributes][:"#{key}"][:value]
-          # rubocop:disable-next Metrics/BlockNesting
-          if entity_id.present?
-            identifier = Identifier.find_or_initialize_by(
-              identifiable: @org, identifier_scheme: shib, value: entity_id
-            )
-            @org = process_identifier_change(org: @org, identifier: identifier)
-          else
-            # The user blanked out the entityID so delete the record
-            @org.identifier_for_scheme(scheme: shib)&.destroy
-          end
-        end
-        attrs.delete(:identifiers_attributes)
-      end
-
       # See if the user selected a new Org via the Org Lookup and
       # convert it into an Org
       lookup = org_from_params(params_in: attrs)
@@ -123,56 +100,6 @@ class OrgsController < ApplicationController
     end
   end
   # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
-
-  # This action is used by installations that have the following config enabled:
-  #   Rails.configuration.x.shibboleth.use_filtered_discovery_service
-  # rubocop:disable Metrics/AbcSize
-  def shibboleth_ds
-    unless current_user.nil?
-      redirect_to root_path
-      return
-    end
-
-    @user = User.new
-    # Display the custom Shibboleth discovery service page.
-    @orgs = Identifier.by_scheme_name('shibboleth', 'Org')
-                      .sort { |a, b| a.identifiable.name <=> b.identifiable.name }
-                      .map(&:identifiable)
-
-    # Disabling the rubocop check here because it would not be clear what happens
-    # if the ``@orgs` array has items ... it renders the shibboleth_ds view
-    # rubocop:disable-next Style/GuardClause, Style/RedundantReturn
-    if @orgs.empty?
-      flash[:alert] = _('No organisations are currently registered.')
-      redirect_to user_shibboleth_omniauth_authorize_path
-      return
-    end
-  end
-
-  # This action is used to redirect a user to the Shibboleth IdP
-  # POST /orgs/shibboleth_ds
-  def shibboleth_ds_passthru
-    if shib_params[:org_id].blank?
-      redirect_to shibboleth_ds_path, notice: _('Please choose an organisation')
-    else
-      session['org_id'] = shib_params[:org_id]
-
-      org = Org.where(id: shib_params[:org_id])
-      shib_entity = Identifier.by_scheme_name('shibboleth', 'Org')
-                              .where(identifiable: org)
-
-      if shib_entity.empty?
-        failure = _('Your organisation does not seem to be properly configured.')
-        redirect_to shibboleth_ds_path, alert: failure
-      else
-        # initiate shibboleth login sequence
-        entity_param = "entityID=#{shib_entity.first.value}"
-        redirect_to "#{shib_login_url}?#{shib_callback_url}&#{entity_param}"
-      end
-
-    end
-  end
-  # rubocop:enable Metrics/AbcSize
 
   # POST /orgs  (via AJAX from Org Typeaheads ... see below for specific pages)
   # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
@@ -247,19 +174,9 @@ class OrgsController < ApplicationController
           .permit(:name, :abbreviation, :logo, :contact_email, :contact_name,
                   :remove_logo, :managed, :feedback_enabled, :org_links,
                   :funder, :institution, :organisation,
-                  # --------------------------------
-                  # Start DMP OPIDoR Customization
-                  # Changes:
-                  #   - Added BANNER TEXT
-                  #   - Added ACTIVE
-                  # --------------------------------
                   :banner_text, :active,
-                  # --------------------------------
-                  # End DMP OPIDoR Customization
-                  # --------------------------------
                   :feedback_msg, :org_id, :org_name, :org_crosswalk,
-                  :helpdesk_email,
-                  identifiers_attributes: %i[identifier_scheme_id value])
+                  :helpdesk_email)
   end
 
   def shib_params

@@ -34,7 +34,6 @@ RSpec.describe OrgsController, type: :controller do
                 org_id: org_selector_id_field(org: other_org), org_name: other_org.name,
                 org_crosswalk: org_selector_crosswalk_field(org: other_org) }
       @link_args = org_links_field
-      Rails.configuration.x.shibboleth.use_filtered_discovery_service = false
       sign_in(@user)
     end
 
@@ -63,21 +62,6 @@ RSpec.describe OrgsController, type: :controller do
       @org.reload
       expect(@org.feedback_enabled).to eql(@args[:feedback_enabled])
       expect(@org.feedback_msg).to eql(@args[:feedback_msg])
-    end
-    it 'updates the shibboleth entityID if super_admin and enabled' do
-      @args.delete(:feedback_enabled)
-      Rails.configuration.x.shibboleth.use_filtered_discovery_service = true
-      scheme = create(:identifier_scheme, name: 'shibboleth')
-      @args[:identifiers_attributes] = { '0': { identifier_scheme_id: scheme.id,
-                                                value: SecureRandom.uuid } }
-      put :admin_update, params: { id: @org.id, org: @args }
-      expect(response).to redirect_to("#{admin_edit_org_path(@org)}#profile")
-      expect(flash[:notice].present?).to eql(true)
-      identifier = @org.reload.identifiers.last
-      expect(identifier.present?).to eql(true)
-      expect(identifier.identifier_scheme).to eql(scheme)
-      expected = @args[:identifiers_attributes][:'0'][:value]
-      expect(identifier.value.end_with?(expected)).to eql(true)
     end
     it 'fails' do
       put :admin_update, params: { id: @org.id, org: { name: nil } }

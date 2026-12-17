@@ -24,8 +24,6 @@ class IdentifierPresenter
 
   private
 
-  # rubocop:disable Metrics/AbcSize
-  # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def load_schemes
     # Load the schemes for the current context
     schemes = IdentifierScheme.for_orgs if @identifiable.is_a?(Org)
@@ -33,16 +31,6 @@ class IdentifierPresenter
     schemes = IdentifierScheme.for_users if @identifiable.is_a?(User)
     return [] unless schemes.present? || schemes.empty?
 
-    schemes = schemes.order(:name)
-
-    # Shibboleth Org identifiers are only for use by installations that have
-    # a curated list of Orgs that can use institutional login
-    if @identifiable.is_a?(Org) &&
-       !Rails.configuration.x.shibboleth.use_filtered_discovery_service
-      schemes = schemes.reject { |scheme| scheme.name.casecmp('shibboleth').zero? }
-    end
-    schemes
+    schemes.order(:name)
   end
-  # rubocop:enable Metrics/AbcSize
-  # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 end

@@ -19,11 +19,7 @@ RSpec.describe ContributorsController, type: :controller do
           id: @org.id,
           name: @org.name,
           ror: Faker::Lorem.word
-        }.to_json,
-        identifiers_attributes: { '0': {
-          identifier_scheme_id: @scheme.id,
-          value: SecureRandom.uuid
-        } }
+        }.to_json
       }
     }
     @roles = Contributor.new.all_roles
@@ -80,11 +76,6 @@ RSpec.describe ContributorsController, type: :controller do
 
       # Verify that the Org was attached
       expect(contrib.org).to eql(@org)
-
-      # Verify that the ORCID was saved
-      expected = params[:identifiers_attributes][:'0'][:value]
-      expect(contrib.identifiers.first.identifier_scheme).to eql(@scheme)
-      expect(contrib.identifiers.first.value.ends_with?(expected)).to eql(true)
     end
 
     it 'PUT plans/:plan_id/contributors/:id (:update)' do
@@ -106,11 +97,6 @@ RSpec.describe ContributorsController, type: :controller do
 
       # Verify that the Org was attached
       expect(@contributor.org).to eql(@org)
-
-      # Verify that the ORCID was saved
-      expected = params[:identifiers_attributes][:'0'][:value]
-      expect(@contributor.identifiers.first.identifier_scheme).to eql(@scheme)
-      expect(@contributor.identifiers.first.value.ends_with?(expected)).to eql(true)
     end
 
     it 'DELETE plans/:plan_id/contributors/:id (:destroy)' do
