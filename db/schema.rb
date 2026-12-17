@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_142308) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_130222) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -86,19 +86,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_142308) do
     t.integer "org_id"
     t.boolean "send_notification", default: false, null: false
     t.index ["name"], name: "index_api_clients_on_name"
-  end
-
-
-  create_table "conditions", id: :serial, force: :cascade do |t|
-    t.integer "question_id"
-    t.text "option_list"
-    t.integer "action_type"
-    t.integer "number"
-    t.text "remove_data"
-    t.text "webhook_data"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["question_id"], name: "index_conditions_on_question_id"
   end
 
 
@@ -797,7 +784,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_142308) do
   add_foreign_key "answers", "users", deferrable: :deferred
   add_foreign_key "answers_question_options", "answers", deferrable: :deferred
   add_foreign_key "answers_question_options", "question_options", deferrable: :deferred
-  add_foreign_key "conditions", "questions"
   add_foreign_key "guidance_groups", "orgs", deferrable: :deferred
   add_foreign_key "guidances", "guidance_groups", deferrable: :deferred
   add_foreign_key "guided_tours", "users"
