@@ -30,7 +30,6 @@ import {
 import toggleSpinner from "./src/legacy/utils/spinner.js";
 
 // View specific JS
-import "./src/legacy/answers/conditions";
 import "./src/legacy/answers/edit";
 import "./src/legacy/devise/invitations/edit";
 import "./src/legacy/devise/passwords/edit";
@@ -52,7 +51,6 @@ import "./src/legacy/users/notificationPreferences.js";
 import "./src/legacy/shared/navigation.js";
 
 // OrgAdmin view specific JS
-import "./src/legacy/orgAdmin/conditions/updateConditions.js";
 import "./src/legacy/orgAdmin/phases/newEdit";
 import "./src/legacy/orgAdmin/phases/preview";
 import "./src/legacy/orgAdmin/phases/show";

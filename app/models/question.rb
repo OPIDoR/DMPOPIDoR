@@ -70,8 +70,6 @@ class Question < ApplicationRecord
 
   belongs_to :madmp_schema, class_name: 'MadmpSchema', required: false
 
-  has_many :conditions, dependent: :destroy, inverse_of: :question
-
   # ===============
   # = Validations =
   # ===============
@@ -87,16 +85,6 @@ class Question < ApplicationRecord
   validates :number, presence: { message: PRESENCE_MESSAGE },
                      uniqueness: { scope: :section_id,
                                    message: UNIQUENESS_MESSAGE }
-
-  # =============
-  # = Callbacks =
-  # =============
-
-  # TODO: condition.remove_list needs to be serialized (from Array) before we can check
-  # for related conditions, so this can't be replaced by :destroy on the association
-  before_destroy :check_remove_conditions
-
-  before_destroy :check_remove_conditions
 
   # =====================
   # = Nested Attributes =
@@ -132,8 +120,6 @@ class Question < ApplicationRecord
       copy.annotations << annotation.deep_copy(**options)
     end
     themes.each { |theme| copy.themes << theme }
-    conditions.each { |condition| copy.conditions << condition.deep_copy(**options) }
-    copy.conditions = copy.conditions.sort_by(&:number)
     copy
   end
 
@@ -206,71 +192,9 @@ class Question < ApplicationRecord
     [example_answer, guidance]
   end
 
-  # upon saving of question update conditions (via a delete and create) from params
-  # the old_to_new_opts map allows us to rewrite the question_option ids which may be out of sync
-  # after versioning
-  def update_conditions(param_conditions, old_to_new_opts, question_id_map)
-    conditions.destroy_all
-    return unless param_conditions.present?
-
-    param_conditions.each_value do |value|
-      save_condition(value, old_to_new_opts, question_id_map)
-    end
-  end
-
-  # rubocop:disable-next Metrics/MethodLength, Metrics/AbcSize
-  def save_condition(value, opt_map, question_id_map)
-    c = conditions.build
-    c.action_type = value['action_type']
-    c.number = value['number']
-    # question options may have changed so rewrite them
-    c.option_list = value['question_option']
-    unless opt_map.blank?
-      c.option_list = c.option_list.map do |qopt|
-        opt_map[qopt]
-      end
-    end
-
-    if value['action_type'] == 'remove'
-      c.remove_data = value['remove_question_id']
-      unless question_id_map.blank?
-        c.remove_data = c.remove_data.map do |qid|
-          question_id_map[qid]
-        end
-      end
-    else
-      c.webhook_data = {
-        name: value['webhook-name'],
-        email: value['webhook-email'],
-        subject: value['webhook-subject'],
-        message: value['webhook-message']
-      }.to_json
-    end
-    c.save
-  end
-
   private
 
   def ensure_has_question_options
     errors.add :base, OPTION_PRESENCE_MESSAGE if question_options.empty?
-  end
-
-  # before destroying a question we need to remove it from
-  # and condition's remove_data and also if that remove_data is empty
-  # destroy the condition.
-  # abort callback chain if we can't update the condition
-  # rubocop:disable-next Metrics/AbcSize
-  def check_remove_conditions
-    id = self.id.to_s
-    template.questions.each do |q|
-      q.conditions.each do |cond|
-        cond.remove_data.delete(id)
-        if cond.remove_data.empty?
-          cond.destroy if cond.remove_data.empty?
-        else
-          cond.save || throw(:abort)
-        end
-      end
-    end
   end
 end

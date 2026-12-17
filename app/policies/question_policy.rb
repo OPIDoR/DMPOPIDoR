@@ -18,10 +18,6 @@ class QuestionPolicy < ApplicationPolicy
     @user.present?
   end
 
-  def open_conditions?
-    @user.can_modify_templates? && (@record.section.phase.template.org_id == @user.org_id)
-  end
-
   def edit?
     if @record.section.phase.template.module?
       @user.can_super_admin?

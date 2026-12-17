@@ -1,6 +1,5 @@
 import { isObject, isNumber, isString } from "../utils/isType";
 import { Tinymce } from "../utils/tinymce";
-import { updateSectionProgress, getQuestionDiv } from "../utils/sectionUpdate";
 import datePicker from "../utils/datePicker";
 import { TimeAgo } from "../utils/timeago";
 
@@ -16,17 +15,6 @@ const closestErrorSavingMessage = (jQuery) =>
 
 // const isStale = jQuery => jQuery.closest('.question-form').find('.answer-locking').text().trim().length !== 0;
 const isReadOnly = () => $(".form-answer fieldset:disabled").length > 0;
-const showOrHideQuestions = (data) => {
-  data.section_data.forEach((section) => {
-    updateSectionProgress(section.sec_id, section.no_ans, section.no_qns);
-  });
-  data.qn_data.to_hide.forEach((questionid) => {
-    getQuestionDiv(questionid).slideUp();
-  });
-  data.qn_data.to_show.forEach((questionid) => {
-    getQuestionDiv(questionid).slideDown();
-  });
-};
 const toolbar =
   "bold italic underline | fontfamily fontsize | fontsizeselect forecolor | alignleft aligncenter alignright alignjustify | subscript superscript | bullist numlist indent outdent | link | table | charmap";
 
@@ -85,12 +73,6 @@ export const doneCallback = (data, jQuery) => {
         }
       }
     } // End Object related to question within data received
-    if (isObject(data.plan)) {
-      // Object related to plan within data received
-      if (isString(data.plan.progress)) {
-        $(".progress").html(data.plan.progress);
-      }
-    }
     // Update answer id hidden field from data received
     // Object related to answer within data received
     if (isObject(data.answer) && isObject(data.question)) {
@@ -100,7 +82,6 @@ export const doneCallback = (data, jQuery) => {
           .val(data.answer.id);
       }
     }
-    showOrHideQuestions(data);
   }
 };
 export const failCallback = (error, jQuery) => {

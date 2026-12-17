@@ -14,8 +14,7 @@ in the admin interface.
           <%= render partial: 'org_admin/questions/form', 
                     locals: local_assigns.merge({ 
                       question: question, 
-                      method: :put, 
-                      conditions: conditions,
+                      method: :put
                       url: org_admin_template_phase_section_question_path(template_id: template.id, phase_id: section.phase.id, section_id: section.id, id: question.id) }) %>
         </div>
       </div>

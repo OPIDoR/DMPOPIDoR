@@ -8,7 +8,6 @@ import onChangeQuestionFormat, {
   onChangeQuestionClassname,
 } from "../questions/sharedEventHandlers";
 import initQuestionOption from "../questionOptions/index";
-import updateConditions from "../conditions/updateConditions";
 
 document.addEventListener("turbo:load", () => {
   const parentSelector = ".section-group";
@@ -110,7 +109,6 @@ document.addEventListener("turbo:load", () => {
         // Display the section's html
         cardBody.html(e.detail[0].html);
         initQuestion(id);
-        updateConditions(id);
         if (cardBody.is(".new-question")) {
           target.hide();
         }

@@ -65,13 +65,6 @@
               </dd>
             <% end %>
 
-            <!-- question conditions -->
-            <% if conditions.count > 0 %>
-              <dt><%= _('Question conditions') %></dt>
-              <%= raw condition_to_text(conditions) %>
-            <% end %>
-
-
             <% if question.section.phase.template.org.present? %>
               <!-- Suggested answer or Example-->
               <% if !question.section.phase.template.org.funder? %>

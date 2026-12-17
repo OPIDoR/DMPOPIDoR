@@ -6,8 +6,6 @@
 # Module that provides helper methods for exporting a Plan in various formats
 # rubocop:disable-next Metrics/ModuleLength
 module ExportablePlan
-  include ConditionsHelper
-
   # rubocop:disable-next Style/OptionalBooleanParameter
   def as_pdf(user, coversheet = false)
     prepare(user, coversheet)
@@ -45,9 +43,7 @@ module ExportablePlan
           show_section ||= customization && !section[:modifiable]
           show_section ||= customization && section[:modifiable] && show_custom_sections
 
-          if show_section && num_section_questions(self, section, phase).positive?
-            show_section_for_csv(csv, phase, section, headings, unanswered, hash)
-          end
+          show_section_for_csv(csv, phase, section, headings, unanswered, hash) if show_section
         end
       end
       csv << []
@@ -230,8 +226,6 @@ module ExportablePlan
   # rubocop:disable Metrics/ParameterLists
   def show_section_for_csv(csv, phase, section, headings, unanswered, hash)
     section[:questions].each do |question|
-      next if remove_list(hash).include?(question[:id])
-
       answer = self.answer(question[:id], false)
       answer_text = ''
       if answer.present?

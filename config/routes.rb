@@ -392,10 +392,7 @@ Rails.application.routes.draw do
 
     resources :question_options, only: [:destroy], controller: 'question_options'
 
-    resources :questions, only: [] do
-      get 'open_conditions'
-      resources :conditions, only: %i[new show]
-    end
+    resources :questions, only: []
 
     resources :plans, only: [:index] do
       member do

@@ -39,14 +39,11 @@
 <% if @hash[:all_phases] || (@selected_phase.present? && phase[:title] == @selected_phase.title) %>
 <%= (@hash[:phases].length > 1 ? "#{phase[:title]}" : "") %>
   <% phase[:sections].each do |section| %>
-    <% if display_section?(@hash[:customization], section, @options[:show_custom_sections]) && num_section_questions(@plan, section, phase) > 0 %>
+    <% if display_section?(@hash[:customization], section, @options[:show_custom_sections]) %>
       <% if @options[:show_sections_questions] %>
         <%= "#{section[:title]}\n" %>
       <% end %>
       <% section[:questions].each do |question| %>
-        <% if remove_list(@plan).include?(question[:id]) %>
-          <% next %>
-        <% end %>
         <%# text in this case is an array to accomodate for option_based %>
         <% if @options[:show_sections_questions] %>
           <% answer = @plan.answer(question[:id], false) %>

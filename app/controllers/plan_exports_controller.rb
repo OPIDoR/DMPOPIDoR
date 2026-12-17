@@ -4,8 +4,6 @@
 class PlanExportsController < ApplicationController
   after_action :verify_authorized
 
-  include ConditionsHelper
-
   # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
   # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def show

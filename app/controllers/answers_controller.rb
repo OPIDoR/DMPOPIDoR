@@ -3,7 +3,6 @@
 # Controller that handles Answers to DMP questions
 class AnswersController < ApplicationController
   respond_to :html
-  include ConditionsHelper
   include ErrorHelper
 
   # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
@@ -128,33 +127,17 @@ class AnswersController < ApplicationController
       template = @section.phase.template
       @research_output = @answer.research_output
 
-      remove_list_after = remove_list(@plan)
-
-      all_question_ids = @plan.questions.pluck(:id)
-      # rubocop pointed out that these variable is not used
-      # all_answers = @plan.answers
-      qn_data = {
-        to_show: all_question_ids - remove_list_after,
-        to_hide: remove_list_after
-      }
-
       section_data = []
       @plan.sections.each do |section|
         next if section.number < @section.number
 
-        # rubocop pointed out that these variables are not used
-        # n_qs, n_ans = check_answered(section, qn_data[:to_show], all_answers)
         this_section_info = {
-          sec_id: section.id,
-          no_qns: num_section_questions(@plan, section),
-          no_ans: num_section_answers(@plan, section)
+          sec_id: section.id
         }
         section_data << this_section_info
       end
 
-      send_webhooks(current_user, @answer)
       render json: {
-        qn_data: qn_data,
         section_data: section_data,
         'answer' => {
           'id' => @answer.id
@@ -184,11 +167,7 @@ class AnswersController < ApplicationController
                                               }, formats: [:html])
         },
         'plan' => {
-          'id' => @plan.id,
-          'progress' => render_to_string(partial: 'plans/progress', locals: {
-                                           plan: @plan,
-                                           current_phase: @section.phase
-                                         }, formats: [:html])
+          'id' => @plan.id
         },
         'research_output' => {
           'id' => @research_output.id

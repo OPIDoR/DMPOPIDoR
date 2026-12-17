@@ -5,7 +5,6 @@ module OrgAdmin
   class QuestionsController < ApplicationController
     include AllowedQuestionFormats
     include Versionable
-    include ConditionsHelper
 
     respond_to :html
     after_action :verify_authorized
@@ -20,24 +19,8 @@ module OrgAdmin
       render turbo_stream: turbo_stream.update("question_#{question.id}", partial: 'show', locals: {
                                                  template: question.section.phase.template,
                                                  section: question.section,
-                                                 question: question,
-                                                 conditions: question.conditions
+                                                 question: question
                                                })
-    end
-
-    # TODO: Shouldn't this live on the conditions controller as :index?
-    # GET /org_admin/questions/:question_id/open_conditions
-    def open_conditions
-      question = Question.find(params[:question_id])
-      authorize question
-      render json: { container: render_to_string(partial: 'org_admin/conditions/container',
-                                                 formats: :html,
-                                                 layout: false,
-                                                 locals: {
-                                                   question: question,
-                                                   conditions: question.conditions.order(:number)
-                                                 }),
-                     webhooks: webhook_hash(question.conditions) }
     end
 
     # GET /org_admin/templates/[:template_id]/phases/[:phase_id]/sections/[:id]/questions/[:question_id]/edit
@@ -57,8 +40,7 @@ module OrgAdmin
                                                  template: template,
                                                  section: question.section,
                                                  question: question,
-                                                 question_formats: allowed_question_formats,
-                                                 conditions: question.conditions
+                                                 question_formats: allowed_question_formats
                                                })
     end
 
@@ -183,10 +165,7 @@ module OrgAdmin
       # add check for number present to ensure this is not just an annotation
       attrs[:theme_ids] = [] if attrs[:theme_ids].blank? && attrs[:number].present?
       if question.update(attrs)
-        if question.update_conditions(sanitize_hash(params['conditions']),
-                                      old_to_new_opts, question_id_map)
-          flash[:notice] = success_message(question, _('updated'))
-        end
+        flash[:notice] = success_message(question, _('updated'))
       else
         flash[:alert] = flash[:alert] = failure_message(question, _('update'))
       end
@@ -225,36 +204,8 @@ module OrgAdmin
 
     private
 
-    # param_conditions looks like:
-    #   [
-    #     {
-    #       "conditions_N" => {
-    #         name: ...
-    #         subject ...
-    #         ...
-    #       }
-    #       ...
-    #     }
-    #   ]
-    def sanitize_hash(param_conditions)
-      return {} if param_conditions.nil?
-      return {} if param_conditions.empty?
-
-      res = {}
-      hash_of_hashes = param_conditions[0]
-      hash_of_hashes.each do |cond_name, cond_hash|
-        sanitized_hash = {}
-        cond_hash.each do |k, v|
-          v = ActionController::Base.helpers.sanitize(v) if k.start_with?('webhook')
-          sanitized_hash[k] = v
-        end
-        res[cond_name] = sanitized_hash
-      end
-      res
-    end
-
     # SEE MODULE
-    # TODO: Technically the :conditions, :option_comment_display, :default_value,
+    # TODO: Technically the :option_comment_display, :default_value,
     #       :annotations_attributes and :theme_ids should all be passed within
     #       the context of :question. The forms are fragile right now though so
     #       recommend holding off until we rework this page in the future.

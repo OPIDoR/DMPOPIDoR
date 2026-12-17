@@ -96,8 +96,6 @@ class Template < ApplicationRecord
 
   has_many :question_options, through: :questions
 
-  has_many :conditions, through: :questions
-
   # ===============
   # = Validations =
   # ===============
@@ -316,8 +314,6 @@ class Template < ApplicationRecord
   # Creates a copy of the current template
   # raises ActiveRecord::RecordInvalid when save option is true and validations
   # fails.
-  # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-  # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
   def deep_copy(attributes: {}, **options)
     copy = dup
     if attributes.respond_to?(:each_pair)
@@ -328,30 +324,9 @@ class Template < ApplicationRecord
     copy.save! if options.fetch(:save, false)
     options[:template_id] = copy.id
     phases.each { |phase| copy.phases << phase.deep_copy(**options) }
-    # transfer the conditions to the new template
-    #  done here as the new questions are not accessible when the conditions deep copy
-    copy.conditions.each do |cond|
-      if cond.option_list.any?
-        versionable_ids = QuestionOption.where(id: cond.option_list).pluck(:versionable_id)
-        cond.option_list = copy.question_options.where(versionable_id: versionable_ids)
-                               .pluck(:id).map(&:to_s)
-        # TODO: these seem to be stored as strings, not sure if that's required by other code
-        # TODO: would it be safe to remove conditions without an option list?
-      end
-
-      if cond.remove_data.any?
-        versionable_ids = Question.where(id: cond.remove_data).pluck(:versionable_id)
-        cond.remove_data = copy.questions.where(versionable_id: versionable_ids)
-                               .pluck(:id).map(&:to_s)
-      end
-
-      cond.save if cond.changed?
-    end
 
     copy
   end
-  # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
-  # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
   # Retrieves the template's org or the org of the template this one is derived
   # from of it is a customization
@@ -514,10 +489,6 @@ class Template < ApplicationRecord
       error += _('You can not publish a template without questions in a section.  ')
       publishable = false
     end
-    if invalid_condition_order?
-      error += _('Conditions in the template refer backwards')
-      publishable = false
-    end
     [publishable, error]
   end
   # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
@@ -584,22 +555,6 @@ class Template < ApplicationRecord
             .where(family_id: family_id)
             .where.not(id: id)
             .update_all(published: false)
-  end
-
-  def invalid_condition_order?
-    questions.each do |question|
-      next unless question.option_based?
-
-      question.conditions.each do |condition|
-        next unless condition.action_type == 'remove'
-
-        condition.remove_data.each do |rem_id|
-          rem_question = Question.find(rem_id.to_s)
-          return true if before(rem_question, question)
-        end
-      end
-    end
-    false
   end
 
   def before(question1, question2)

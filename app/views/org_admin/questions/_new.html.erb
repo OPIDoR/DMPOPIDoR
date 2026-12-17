@@ -2,6 +2,5 @@
 <%= render partial: 'org_admin/questions/form', 
            locals: local_assigns.merge({ 
              question: new_question, 
-             method: :post, 
-             conditions: [], #shouldn't be needed
+             method: :post
              url: org_admin_template_phase_section_questions_path(template_id: template.id, phase_id: section.phase.id, section_id: section.id) }) %>
